@@ -1,8 +1,11 @@
 using Moq;
+using Portal.Controllers;
+using Portal.DBServices;
 using Portal.Models;
 using Portal.Services.VectorSearch;
 using Portal.Services.VectorSearch.Models;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using Xunit;
@@ -12,14 +15,26 @@ namespace Portal.Tests.Services.VectorSearch
     public class VectorServiceTests
     {
         private readonly Mock<IDistributedCache> _mockCache;
+        private readonly Mock<IVectorSearchService> _mockVectorSearchService;
+        private readonly Mock<IPortalItemService> _mockPortalItemService;
+        private readonly Mock<IConfiguration> _mockConfiguration;
         private readonly VectorService _service;
         private const string VectorDbCacheKey = "VectorDbScheduleSettings";
 
         public VectorServiceTests()
         {
             _mockCache = new Mock<IDistributedCache>();
+            _mockVectorSearchService = new Mock<IVectorSearchService>();
+            _mockPortalItemService = new Mock<IPortalItemService>();
+            _mockConfiguration = new Mock<IConfiguration>();
+
             var mockLogger = new Mock<ILogger<VectorService>>();
-            _service = new VectorService(_mockCache.Object, mockLogger.Object);
+            _service = new VectorService(
+                _mockCache.Object,
+                mockLogger.Object,
+                _mockVectorSearchService.Object,
+                _mockPortalItemService.Object,
+                _mockConfiguration.Object);
         }
 
         #region GetScheduleSetting Tests
@@ -153,11 +168,21 @@ namespace Portal.Tests.Services.VectorSearch
                 LastUpdateTriggered = new DateTime(2024, 12, 21, 10, 0, 0)
             };
 
+            var dto = new VectorDbScheduleDto
+            {
+                NextSchedule = settings.NextSchedule,
+                IntervalValue = settings.IntervalValue,
+                IntervalUnit = settings.IntervalUnit
+            };
+
             // Act
-            var result = _service.SetScheduleSetting(settings);
+            var result = _service.SetScheduleSetting(dto);
 
             // Assert
-            Assert.Equal(1, result);
+            Assert.True(result.Value is not null);
+            var jsonResultValue = result.Value as dynamic;
+            Assert.NotNull(jsonResultValue);
+            Assert.True(jsonResultValue?.success ?? false);
             _mockCache.Verify(
                 x => x.Set(
                     VectorDbCacheKey,
@@ -179,11 +204,21 @@ namespace Portal.Tests.Services.VectorSearch
                 LastUpdateTriggered = null
             };
 
+            var dto = new VectorDbScheduleDto
+            {
+                NextSchedule = settings.NextSchedule,
+                IntervalValue = settings.IntervalValue,
+                IntervalUnit = settings.IntervalUnit
+            };
+
             // Act
-            var result = _service.SetScheduleSetting(settings);
+            var result = _service.SetScheduleSetting(dto);
 
             // Assert
-            Assert.Equal(1, result);
+            Assert.True(result.Value is not null);
+            var jsonResultValue = result.Value as dynamic;
+            Assert.NotNull(jsonResultValue);
+            Assert.True(jsonResultValue?.success ?? false);
             _mockCache.Verify(
                 x => x.Set(
                     VectorDbCacheKey,
@@ -205,15 +240,26 @@ namespace Portal.Tests.Services.VectorSearch
                 LastUpdateTriggered = null
             };
 
+            var dto = new VectorDbScheduleDto
+            {
+                NextSchedule = settings.NextSchedule,
+                IntervalValue = settings.IntervalValue,
+                IntervalUnit = settings.IntervalUnit
+            };
+
             _mockCache
                 .Setup(x => x.Set(It.IsAny<string>(), It.IsAny<byte[]>(), It.IsAny<DistributedCacheEntryOptions>()))
                 .Throws(new Exception("Cache operation failed"));
 
             // Act
-            var result = _service.SetScheduleSetting(settings);
+            var result = _service.SetScheduleSetting(dto);
 
             // Assert
-            Assert.Equal(0, result);
+            Assert.NotNull(result.Value);
+            var successProperty = result.Value?.GetType().GetProperty("success");
+            Assert.NotNull(successProperty);
+            var successValue = successProperty?.GetValue(result.Value);
+            Assert.False((bool?)successValue ?? true);
         }
 
         [Fact]
@@ -229,6 +275,13 @@ namespace Portal.Tests.Services.VectorSearch
                 LastUpdateTriggered = new DateTime(2024, 12, 10, 10, 15, 0)
             };
 
+            var dto = new VectorDbScheduleDto
+            {
+                NextSchedule = settings.NextSchedule,
+                IntervalValue = settings.IntervalValue,
+                IntervalUnit = settings.IntervalUnit
+            };
+
             byte[]? capturedBytes = null;
 
             _mockCache
@@ -242,10 +295,13 @@ namespace Portal.Tests.Services.VectorSearch
                 });
 
             // Act
-            var result = _service.SetScheduleSetting(settings);
+            var result = _service.SetScheduleSetting(dto);
 
             // Assert
-            Assert.Equal(1, result);
+            Assert.True(result.Value is not null);
+            var jsonResultValue = result.Value as dynamic;
+            Assert.NotNull(jsonResultValue);
+            Assert.True(jsonResultValue?.success ?? false);
             Assert.NotNull(capturedBytes);
 
             // Verify serialized and deserialized data matches
@@ -289,12 +345,23 @@ namespace Portal.Tests.Services.VectorSearch
                 .Setup(x => x.Get(VectorDbCacheKey))
                 .Returns(() => serializedData);
 
+            var dto = new VectorDbScheduleDto
+            {
+                NextSchedule = originalSettings.NextSchedule,
+                IntervalValue = originalSettings.IntervalValue,
+                IntervalUnit = originalSettings.IntervalUnit
+            };
+
             // Act
-            var setResult = _service.SetScheduleSetting(originalSettings);
+            var setResult = _service.SetScheduleSetting(dto);
             var getResult = _service.GetScheduleSetting();
 
             // Assert
-            Assert.Equal(1, setResult);
+            Assert.NotNull(setResult.Value);
+            var successProperty = setResult.Value?.GetType().GetProperty("success");
+            Assert.NotNull(successProperty);
+            var successValue = successProperty?.GetValue(setResult.Value);
+            Assert.True((bool?)successValue ?? false);
             Assert.NotNull(getResult);
             Assert.Equal(originalSettings.IntervalValue, getResult.IntervalValue);
             Assert.Equal(originalSettings.IntervalUnit, getResult.IntervalUnit);

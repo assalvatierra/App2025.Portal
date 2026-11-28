@@ -4,6 +4,7 @@ using Qdrant.Client.Grpc;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Portal.DBServices;
+using Portal.Models;
 
 namespace Portal.Services.VectorSearch
 {
@@ -55,7 +56,7 @@ namespace Portal.Services.VectorSearch
         }
 
         /// <inheritdoc />
-        public async Task CreateCollection(string collectionName, int vectorSize, CancellationToken cancellationToken = default)
+        public async Task InitializeCollection(string collectionName, CancellationToken cancellationToken = default)
         {
             try
             {
@@ -68,15 +69,9 @@ namespace Portal.Services.VectorSearch
                 }
                 else
                 {
-                    _logger.LogInformation("Creating Qdrant collection {CollectionName} with vector size {VectorSize}.", collectionName, vectorSize);
-                    await this.CreateSampleCollection(_client, collectionName, cancellationToken);
+                    _logger.LogInformation("Creating Qdrant collection {CollectionName}.", collectionName);
+                    await this.CreateCollection(collectionName, cancellationToken);
                 }
-
-                // Always upsert sample points (create or update)
-                //await this.UploadSamplePoints(_client, collectionName, cancellationToken);
-                await this.LoadPortalItems(collectionName, cancellationToken);
-
-                _logger.LogInformation("Qdrant collection {CollectionName} with vector size {VectorSize} is ready.", collectionName, vectorSize);
             }
             catch (Exception ex)
             {
@@ -84,11 +79,8 @@ namespace Portal.Services.VectorSearch
             }
         }
 
-        private async Task LoadPortalItems(string collectionName, CancellationToken cancellationToken = default)
+        public async Task LoadPortalItems(string collectionName,List<ItemDto> itemDtos, CancellationToken cancellationToken = default)
         {
-            // Load portal items from database using GetItemsByCategory
-            var itemDtos = await _portalItemService.GetItemsByCategory("", "Product");
-
             // Convert ItemDto to VectorRecord format with embedding generation
             var recordTasks = itemDtos.Select(async item =>
             {
@@ -134,10 +126,10 @@ namespace Portal.Services.VectorSearch
         }
 
         // SAMPLE Collection
-        private async Task CreateSampleCollection(QdrantClient client, string collectionName, CancellationToken cancellationToken = default)
+        private async Task CreateCollection(string collectionName, CancellationToken cancellationToken = default)
         {
             // 1. Create the main collection with HNSW Vector Parameters
-            await client.CreateCollectionAsync(
+            await _client.CreateCollectionAsync(
                 collectionName: collectionName,
                 vectorsConfig: new VectorParams
                 {
@@ -151,57 +143,21 @@ namespace Portal.Services.VectorSearch
                 }
             );
 
-            // Load portal items into the collection
-            await LoadPortalItems(collectionName, cancellationToken);
-
-            // 2. Equivalent to making fields 'IsSearchable'. 
-            // We add Text Payload Indexes so Qdrant compiles and tokens matching string logic.
-            await client.CreatePayloadIndexAsync(
+            // 2. Create payload indexes for "name" and "description" fields to enable filtering and searching
+            await _client.CreatePayloadIndexAsync(
                 collectionName: collectionName,
                 fieldName: "name",
                 schemaType: PayloadSchemaType.Text,
                 wait: true
             );
 
-            await client.CreatePayloadIndexAsync(
+            await _client.CreatePayloadIndexAsync(
                 collectionName: collectionName,
                 fieldName: "description",
                 schemaType: PayloadSchemaType.Text,
                 wait: true
             );
         }
-        public async Task UploadSamplePoints(QdrantClient client, string collectionName, CancellationToken cancellationToken = default)
-        {
-            // Map your data models directly into PointStruct formats.
-            // Qdrant Point IDs must be valid Unsigned 64-bit integers or system UUIDs.
-            var points = new List<PointStruct>
-        {
-            new PointStruct
-            {
-                Id = 1,
-                Vectors = await GenerateEmbeddingAsync("reliable SUV ideal for family trips", cancellationToken),
-                Payload =
-                {
-                    { "name", "Toyota Fortuner" },
-                    { "description", "A reliable SUV ideal for family trips." }
-                }
-            },
-            new PointStruct
-            {
-                Id = 2,
-                Vectors = await GenerateEmbeddingAsync("powerful pickup truck off-road", cancellationToken),
-                Payload =
-                {
-                    { "name", "Ford Ranger" },
-                    { "description", "A powerful pickup truck suitable for off-road adventures." }
-                }
-            }
-        };
-
-            await client.UpsertAsync(collectionName, points);
-        }
-
-
 
         /// <inheritdoc />
         public async Task LoadData(string collectionName, IEnumerable<VectorRecord> records, CancellationToken cancellationToken = default)

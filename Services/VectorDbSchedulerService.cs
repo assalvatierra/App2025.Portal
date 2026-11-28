@@ -20,16 +20,13 @@ namespace Portal.Services
 
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<VectorDbSchedulerService> _logger;
-        private readonly string _collectionName;
 
         public VectorDbSchedulerService(
             IServiceScopeFactory scopeFactory,
-            ILogger<VectorDbSchedulerService> logger,
-            IConfiguration configuration)
+            ILogger<VectorDbSchedulerService> logger)
         {
             _scopeFactory = scopeFactory;
             _logger = logger;
-            _collectionName = configuration["VectorDb:Qdrant:CollectionName"] ?? "cars";
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -172,8 +169,9 @@ namespace Portal.Services
                                 "VectorDB schedule updated. Next scheduled update: {NextSchedule} UTC",
                                 settings.NextSchedule);
 
-                            // Initialize/update vector collections
-                            InitializeVectorCollectionsAsync(cancellationToken).GetAwaiter().GetResult();
+                            // Initialize/update vector collections via VectorService
+                            var vectorService = scope.ServiceProvider.GetRequiredService<IVectorService>();
+                            vectorService.InitializeVectorCollectionsAsync(cancellationToken).GetAwaiter().GetResult();
                         }
                         else
                         {
@@ -189,33 +187,6 @@ namespace Portal.Services
                     _logger.LogError(ex, "Unexpected error in CheckAndTriggerScheduledUpdatesAsync");
                 }
             }, cancellationToken);
-        }
-
-        private async Task InitializeVectorCollectionsAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                _logger.LogInformation(
-                    "Initializing vector collection '{CollectionName}' with size {VectorSize} at {Timestamp}",
-                    _collectionName, VectorSize, DateTime.UtcNow);
-
-                using (var scope = _scopeFactory.CreateScope())
-                {
-                    var vectorSearchService = scope.ServiceProvider.GetRequiredService<IVectorSearchService>();
-                    await vectorSearchService.CreateCollection(_collectionName, VectorSize, cancellationToken);
-                }
-
-                _logger.LogInformation(
-                    "Vector collection '{CollectionName}' initialized/updated successfully at {Timestamp}",
-                    _collectionName, DateTime.UtcNow);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex,
-                    "Error while initializing vector collection '{CollectionName}'. Will retry at next scheduled interval.",
-                    _collectionName);
-                // Log and continue - don't throw. Scheduler will retry at next interval.
-            }
         }
     }
 }

@@ -129,125 +129,14 @@ namespace Portal.Controllers
         [Route("Home/SetVectorDbSchedule")]
         public IActionResult SetVectorDbSchedule([FromBody] VectorDbScheduleDto? model)
         {
-            if (model == null)
-            {
-                return new JsonResult(new { success = false, message = "Invalid request data" }) { StatusCode = 400 };
-            }
-
-            // Validate schedule data
-            if (string.IsNullOrWhiteSpace(model.IntervalUnit) || 
-                !new[] { "Minutes", "Hours", "Days" }.Contains(model.IntervalUnit))
-            {
-                return new JsonResult(new { success = false, message = "Invalid interval unit. Must be 'Minutes', 'Hours', or 'Days'." }) { StatusCode = 400 };
-            }
-
-            if (model.IntervalValue < 1)
-            {
-                return new JsonResult(new { success = false, message = "Interval value must be at least 1" }) { StatusCode = 400 };
-            }
-
-            try
-            {
-                // Create schedule settings from DTO
-                var settings = new VectorDbScheduleSettings
-                {
-                    NextSchedule = model.NextSchedule ?? DateTime.UtcNow,
-                    IntervalValue = model.IntervalValue,
-                    IntervalUnit = model.IntervalUnit,
-                    LastModified = DateTime.UtcNow
-                };
-
-                // Save to distributed cache only
-                this._vectorService.SetScheduleSetting(settings);
-
-                return new JsonResult(new 
-                { 
-                    success = true, 
-                    message = $"Schedule set successfully. Next update scheduled for {settings.NextSchedule:yyyy-MM-dd HH:mm:ss} UTC",
-                    data = new
-                    {
-                        nextSchedule = settings.NextSchedule,
-                        intervalValue = settings.IntervalValue,
-                        intervalUnit = settings.IntervalUnit
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                return new JsonResult(new { success = false, message = $"Error setting schedule: {ex.Message}" }) { StatusCode = 500 };
-            }
+            return this._vectorService.SetScheduleSetting(model);
         }
 
         [HttpPost]
         [Route("Home/UpdateVectorDbNow")]
         public async Task<IActionResult> UpdateVectorDbNow()
         {
-            try
-            {
-                // Get current schedule settings from cache
-                VectorDbScheduleSettings? settings = null;
-                try
-                {
-                    settings = this._vectorService?.GetScheduleSetting();
-                }
-                catch (Exception ex)
-                {
-                    // Log but don't fail if schedule retrieval fails
-                    System.Diagnostics.Debug.WriteLine($"Warning: Failed to get schedule settings: {ex.Message}");
-                }
-
-                if (settings != null)
-                {
-                    try
-                    {
-                        settings.LastUpdateTriggered = DateTime.UtcNow;
-
-                        // Calculate next schedule based on interval
-                        settings.NextSchedule = settings.IntervalUnit?.ToLower() switch
-                        {
-                            "minutes" => DateTime.UtcNow.AddMinutes(settings.IntervalValue),
-                            "hours" => DateTime.UtcNow.AddHours(settings.IntervalValue),
-                            "days" => DateTime.UtcNow.AddDays(settings.IntervalValue),
-                            _ => DateTime.UtcNow.AddHours(1)
-                        };
-
-                        // Save updated settings back to cache
-                        this._vectorService?.SetScheduleSetting(settings);
-
-                        // Upsert vector database collections and sample data
-                        if (this._vectorSearchService != null)
-                        {
-                            await _vectorSearchService.CreateCollection("cars", 1536);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        // Log exception but still return success
-                        // The endpoint is designed to return OK even when no schedule is set
-                        System.Diagnostics.Debug.WriteLine($"Warning: Failed to update vector database: {ex.Message}");
-                    }
-                }
-
-                return new JsonResult(new 
-                { 
-                    success = true, 
-                    message = settings == null 
-                        ? "Update triggered successfully. No schedule set - database update skipped."
-                        : "Update triggered successfully. Vector database collections and indexes refreshed.",
-                    data = new
-                    {
-                        hasSchedule = settings != null,
-                        lastUpdateTriggered = settings?.LastUpdateTriggered,
-                        nextSchedule = settings?.NextSchedule
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                // Final fallback exception handling
-                System.Diagnostics.Debug.WriteLine($"Error in UpdateVectorDbNow: {ex}");
-                return new JsonResult(new { success = false, message = $"Error triggering update: {ex.Message}" }) { StatusCode = 500 };
-            }
+            return await this._vectorService.UpdateVectorDatabaseNow();
         }
 
         [HttpGet]
@@ -283,21 +172,10 @@ namespace Portal.Controllers
                     return View("ItemList", new List<ItemDto>());
                 }
 
-                // Create vector search request
-                var vectorSearchRequest = new VectorSearchRequest
-                {
-                    CollectionName = "cars",
-                    Query = $"{query} cars",
-                    //ScoreThreshold = 0.65f,
-                    Limit = 5
-                };
+                // Search using VectorService
+                var results = await _vectorService.SearchByVectorAsync(query);
 
-                // Search using vector database
-                //var vectorResults = await _vectorSearchService.SearchByVector(vectorSearchRequest);
-                var vectorResults = await _vectorSearchService.SearchByKeyword(vectorSearchRequest);
-
-
-                if (vectorResults == null || vectorResults.Count == 0)
+                if (results == null || results.Count == 0)
                 {
                     ViewBag.PageTitle = "Vector Search Results";
                     ViewBag.PageMessage = $"No results found for: {query}";
@@ -306,35 +184,6 @@ namespace Portal.Controllers
                     ViewBag.CompareList = compareList;
                     ViewBag.cardMode = "List";
                     return View("ItemList", new List<ItemDto>());
-                }
-
-                // Extract item IDs from vector search results
-                var itemIds = new List<int>();
-                foreach (var result in vectorResults)
-                {
-                    if (result.Payload != null && result.Payload.TryGetValue("id", out var idObj))
-                    {
-                        if (int.TryParse(idObj?.ToString(), out var itemId))
-                        {
-                            itemIds.Add(itemId);
-                        }
-                    }
-                }
-
-                // Fetch full item details from database
-                List<ItemDto> results = new List<ItemDto>();
-                if (itemIds.Count > 0)
-                {
-                    var portalItems = await _portalItemService.GetByIdListAsync(itemIds);
-                    //results = portalItems ?? new List<ItemDto>();
-                    foreach(var iId in itemIds)
-                    {
-                        var item = portalItems.Find(p =>p?.PortalItem?.Id == iId);
-                        if (item != null)
-                        {
-                            results.Add(item);
-                        }
-                    }
                 }
 
                 // Set ViewBag properties
