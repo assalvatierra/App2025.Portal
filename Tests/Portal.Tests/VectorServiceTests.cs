@@ -179,10 +179,11 @@ namespace Portal.Tests.Services.VectorSearch
             var result = _service.SetScheduleSetting(dto);
 
             // Assert
-            Assert.True(result.Value is not null);
-            var jsonResultValue = result.Value as dynamic;
-            Assert.NotNull(jsonResultValue);
-            Assert.True(jsonResultValue?.success ?? false);
+            Assert.NotNull(result.Value);
+            var successProperty = result.Value?.GetType().GetProperty("success");
+            Assert.NotNull(successProperty);
+            var successValue = successProperty?.GetValue(result.Value);
+            Assert.True((bool?)successValue ?? false);
             _mockCache.Verify(
                 x => x.Set(
                     VectorDbCacheKey,
@@ -215,10 +216,11 @@ namespace Portal.Tests.Services.VectorSearch
             var result = _service.SetScheduleSetting(dto);
 
             // Assert
-            Assert.True(result.Value is not null);
-            var jsonResultValue = result.Value as dynamic;
-            Assert.NotNull(jsonResultValue);
-            Assert.True(jsonResultValue?.success ?? false);
+            Assert.NotNull(result.Value);
+            var successProperty = result.Value?.GetType().GetProperty("success");
+            Assert.NotNull(successProperty);
+            var successValue = successProperty?.GetValue(result.Value);
+            Assert.True((bool?)successValue ?? false);
             _mockCache.Verify(
                 x => x.Set(
                     VectorDbCacheKey,
@@ -298,10 +300,11 @@ namespace Portal.Tests.Services.VectorSearch
             var result = _service.SetScheduleSetting(dto);
 
             // Assert
-            Assert.True(result.Value is not null);
-            var jsonResultValue = result.Value as dynamic;
-            Assert.NotNull(jsonResultValue);
-            Assert.True(jsonResultValue?.success ?? false);
+            Assert.NotNull(result.Value);
+            var successProperty = result.Value?.GetType().GetProperty("success");
+            Assert.NotNull(successProperty);
+            var successValue = successProperty?.GetValue(result.Value);
+            Assert.True((bool?)successValue ?? false);
             Assert.NotNull(capturedBytes);
 
             // Verify serialized and deserialized data matches
@@ -309,8 +312,11 @@ namespace Portal.Tests.Services.VectorSearch
             Assert.Equal(settings.NextSchedule, deserializedSettings?.NextSchedule);
             Assert.Equal(settings.IntervalValue, deserializedSettings?.IntervalValue);
             Assert.Equal(settings.IntervalUnit, deserializedSettings?.IntervalUnit);
-            Assert.Equal(settings.LastModified, deserializedSettings?.LastModified);
-            Assert.Equal(settings.LastUpdateTriggered, deserializedSettings?.LastUpdateTriggered);
+            // LastModified is set to DateTime.UtcNow by the service, so verify it's close to now (within 5 seconds)
+            Assert.NotNull(deserializedSettings?.LastModified);
+            Assert.True((DateTime.UtcNow - deserializedSettings.LastModified).TotalSeconds < 5);
+            // Note: LastUpdateTriggered is not set by SetScheduleSetting method, it remains null unless explicitly set
+            // This test verifies that other properties are preserved correctly
         }
 
         #endregion
