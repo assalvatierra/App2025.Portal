@@ -240,9 +240,16 @@ namespace Portal.Controllers
         [RateLimit]
         public async Task<IActionResult> OurProducts()
         {
-            var results = await _portalItemService.GetItemsByCategory("", "Product");
+            var hpc = await _portalConfigurationService.GetPortalConfigurationByNameAsync("HomePage");
+            PortalConfiguration? pc = hpc?.FirstOrDefault();
+            var homeconfig = System.Text.Json.JsonSerializer.Deserialize<HomeConfiguration>(pc.Settings);
+            var sections = homeconfig?.Sections?.Where(s => s.Enabled).ToList<HomeSection>();
+            var section = sections?.FirstOrDefault(s => s.Section == "ProductCategories");
+            string datafilter = section?.DataFilter ?? "ProductCategories";
+
+            var results = await _portalItemService.GetItemsByCategory("", datafilter);
             //ViewBag.Category = "List";
-            ViewBag.PageTitle = "Car Rental Fleet";
+            ViewBag.PageTitle = section?.Title ?? "Our Products";
             //ViewBag.PageMessage = $"Items in category: Product";
 
             // Pass compare list to view
@@ -257,8 +264,15 @@ namespace Portal.Controllers
         [RateLimit]
         public async Task<IActionResult> BrowseProducts(string? transactionType)
         {
-            var results = await _portalItemService.GetItemsByCategory("", "Product");
-            ViewBag.PageTitle = "Browse Car Rental Fleet";
+            var hpc = await _portalConfigurationService.GetPortalConfigurationByNameAsync("HomePage");
+            PortalConfiguration? pc = hpc?.FirstOrDefault();
+            var homeconfig = System.Text.Json.JsonSerializer.Deserialize<HomeConfiguration>(pc.Settings);
+            var sections = homeconfig?.Sections?.Where(s => s.Enabled).ToList<HomeSection>();
+            var section = sections?.FirstOrDefault(s => s.Section == "ProductCategories");
+            string datafilter = section?.DataFilter ?? "ProductCategories";
+
+            var results = await _portalItemService.GetItemsByCategory("", datafilter);
+            ViewBag.PageTitle = section?.Title ?? "Browse Car Rental Fleet";
             ViewBag.cardMode = "Browse";
             ViewBag.TransactionType = transactionType ?? "Reservation";
 
@@ -273,11 +287,12 @@ namespace Portal.Controllers
             PortalConfiguration? pc = hpc?.FirstOrDefault();
             var homeconfig = System.Text.Json.JsonSerializer.Deserialize<HomeConfiguration>(pc.Settings);
             var sections = homeconfig?.Sections?.Where(s => s.Enabled).ToList<HomeSection>();
-            string datafilter = sections?.FirstOrDefault(s => s.Section == "Services")?.DataFilter ?? "Service";
+            var section = sections?.FirstOrDefault(s => s.Section == "Services");
+            string datafilter = section?.DataFilter ?? "Service";
             var results = await _portalContentService.GetContentsByCategoryAsync(new List<string> { "Services" }, datafilter);
 
             // TODO: Consider using a more dynamic approach to set the page title based on configuration or content metadata
-            ViewBag.PageTitle = "Car Rental Services";
+            ViewBag.PageTitle = section?.Title ?? "Car Rental Services";
 
             //var results = await _portalContentService.GetContentsByCategoryAsync(new List<string> { "Services" }, null);
 
