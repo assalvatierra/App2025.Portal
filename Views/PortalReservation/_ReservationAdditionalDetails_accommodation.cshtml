@@ -1,0 +1,160 @@
+@model Portal.Models.ReservationFormViewModel
+
+@{
+    var hasItem = Model.Item?.PortalItem != null;
+    var hasPrices = Model.Item?.PortalItem?.PortalItemPrices?.Any() ?? false;
+    var nightPrice = Model.Item?.PortalItem?.PortalItemPrices?.FirstOrDefault(p => p.BaseUnit == "Night");
+    var basePrice = nightPrice?.BasePrice ?? 0;
+    var baseCurrency = (nightPrice?.BaseCurrency ?? "PHP").Trim().Replace("\t", "");
+}
+
+<div class="mb-4">
+    <h5 class="mb-3">Accommodation Details</h5>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="ReservationAdditionalInfo_accommodation.CheckInDate" class="form-label">Check-In Date</label>
+            <input asp-for="ReservationAdditionalInfo_accommodation.CheckInDate" type="date" class="form-control" />
+            <span asp-validation-for="ReservationAdditionalInfo_accommodation.CheckInDate" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="ReservationAdditionalInfo_accommodation.CheckInTime" class="form-label">Check-In Time</label>
+            <input asp-for="ReservationAdditionalInfo_accommodation.CheckInTime" type="time" class="form-control" />
+            <span asp-validation-for="ReservationAdditionalInfo_accommodation.CheckInTime" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="ReservationAdditionalInfo_accommodation.CheckOutDate" class="form-label">Check-Out Date</label>
+            <input asp-for="ReservationAdditionalInfo_accommodation.CheckOutDate" type="date" class="form-control" />
+            <span asp-validation-for="ReservationAdditionalInfo_accommodation.CheckOutDate" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="ReservationAdditionalInfo_accommodation.CheckOutTime" class="form-label">Check-Out Time</label>
+            <input asp-for="ReservationAdditionalInfo_accommodation.CheckOutTime" type="time" class="form-control" />
+            <span asp-validation-for="ReservationAdditionalInfo_accommodation.CheckOutTime" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="ReservationAdditionalInfo_accommodation.NumberOfRooms" class="form-label">Number of Rooms</label>
+            <input asp-for="ReservationAdditionalInfo_accommodation.NumberOfRooms" type="number" min="1" class="form-control" placeholder="Enter number of rooms" />
+            <span asp-validation-for="ReservationAdditionalInfo_accommodation.NumberOfRooms" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="ReservationAdditionalInfo_accommodation.NumberOfGuests" class="form-label">Number of Guests</label>
+            <input asp-for="ReservationAdditionalInfo_accommodation.NumberOfGuests" type="number" min="1" class="form-control" placeholder="Enter number of guests" />
+            <span asp-validation-for="ReservationAdditionalInfo_accommodation.NumberOfGuests" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 mb-3">
+            <label asp-for="ReservationAdditionalInfo_accommodation.SpecialRequests" class="form-label">Special Requests</label>
+            <textarea asp-for="ReservationAdditionalInfo_accommodation.SpecialRequests" class="form-control" rows="3" placeholder="Enter any special requests or notes"></textarea>
+            <span asp-validation-for="ReservationAdditionalInfo_accommodation.SpecialRequests" class="text-danger"></span>
+        </div>
+    </div>
+
+    @if (Model.Item?.PortalItem != null && basePrice > 0)
+    {
+        <div class="row">
+            <div class="col-12 mb-3">
+                <div class="alert alert-info">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>Estimated Total Cost:</strong>
+                            <span id="estimatedCost" class="fs-5 text-primary">@baseCurrency 0.00</span>
+                        </div>
+                        <small class="text-muted">Base Rate: @basePrice.ToString("N2") @baseCurrency / Night</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    (function() {
+        const basePrice = @basePrice;
+        const currency = '@Html.Raw(baseCurrency)';
+        const checkInDateInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.CheckInDate)');
+        const checkInTimeInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.CheckInTime)');
+        const checkOutDateInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.CheckOutDate)');
+        const checkOutTimeInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.CheckOutTime)');
+        const numberOfRoomsInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.NumberOfRooms)');
+        const numberOfGuestsInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.NumberOfGuests)');
+        const specialRequestsInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.SpecialRequests)');
+        const estimatedCostDisplay = document.getElementById('estimatedCost');
+        let totalCost = 0.00;
+
+        // Function to calculate nights between check-in and check-out
+        function calculateNights() {
+            if (!checkInDateInput?.value || !checkOutDateInput?.value) {
+                return 0;
+            }
+            const checkIn = new Date(checkInDateInput.value);
+            const checkOut = new Date(checkOutDateInput.value);
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            return Math.max(0, nights);
+        }
+
+        // Function to calculate and display the estimated cost
+        function calculateEstimatedCost() {
+            const nights = calculateNights();
+            totalCost = basePrice * nights;
+
+            if (estimatedCostDisplay) {
+                const formattedCost = totalCost.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                estimatedCostDisplay.textContent = currency + ' ' + formattedCost;
+            }
+        }
+
+        // Add event listeners to recalculate the estimated cost
+        if (checkInDateInput) {
+            checkInDateInput.addEventListener('input', calculateEstimatedCost);
+            checkInDateInput.addEventListener('change', calculateEstimatedCost);
+        }
+        if (checkOutDateInput) {
+            checkOutDateInput.addEventListener('input', calculateEstimatedCost);
+            checkOutDateInput.addEventListener('change', calculateEstimatedCost);
+        }
+
+        // Calculate on page load if there are already values
+        calculateEstimatedCost();
+
+        // Serialize accommodation details to JSON on form submission
+        const form = document.getElementById('reservationForm');
+
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const jsonDataInput = document.getElementById('@Html.IdFor(m => m.Reservation.JsonData)');
+
+                // Create JSON object with the accommodation details
+                const accommodationDetails = {
+                    CheckInDate: checkInDateInput?.value || null,
+                    CheckInTime: checkInTimeInput?.value || null,
+                    CheckOutDate: checkOutDateInput?.value || null,
+                    CheckOutTime: checkOutTimeInput?.value || null,
+                    NumberOfRooms: numberOfRoomsInput?.value ? parseInt(numberOfRoomsInput.value) : null,
+                    NumberOfGuests: numberOfGuestsInput?.value ? parseInt(numberOfGuestsInput.value) : null,
+                    SpecialRequests: specialRequestsInput?.value || null,
+                    NumberOfNights: calculateNights(),
+                    CalculatedCost: totalCost,
+                    BaseRate: basePrice,
+                    BaseCurrency: currency
+                };
+
+                // Serialize to JSON and set the hidden field value
+                if (jsonDataInput) {
+                    jsonDataInput.value = JSON.stringify(accommodationDetails);
+                }
+            });
+        }
+    })();
+</script>

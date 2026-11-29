@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = Model.Reservation.TransactionType == "Quote" ? "Request Quote" : "Reservation Form";
+    string partialViewName = !string.IsNullOrEmpty(ViewBag.AdditionalReservationView) ? ViewBag.AdditionalReservationView : "_ReservationAdditionalDetails";
 }
 @section HeadMeta {
     <meta name="robots" content="noindex, follow" />
@@ -66,7 +67,7 @@
                             <span asp-validation-for="Reservation.ContactEmail" class="text-danger"></span>
                         </div>
 
-                        @await Html.PartialAsync("_ReservationAdditionalDetails", Model)
+                        @await Html.PartialAsync(partialViewName, Model)
 
                         <div class="d-flex justify-content-between mt-4">
                             <a href="@Url.Action("CancelReservationForm", "PortalReservation")" class="btn btn-secondary">

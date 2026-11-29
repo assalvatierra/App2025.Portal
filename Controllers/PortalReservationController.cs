@@ -71,6 +71,29 @@ namespace Portal.Controllers
                 }
             }
 
+            // Fetch reservation configuration to determine additional form view
+            try
+            {
+                var configs = await _Configuration.GetPortalConfigurationByNameAsync("Reservation");
+                if (configs != null && configs.Count > 0 && configs.First().IsEnabled)
+                {
+                    var config = configs.First();
+                    if (!string.IsNullOrEmpty(config.Settings))
+                    {
+                        var settings = JsonSerializer.Deserialize<InternalEmailNotificationJsonModel>(config.Settings ?? "");
+                        if (settings != null && !string.IsNullOrEmpty(settings.AdditionalFormView))
+                        {
+                            ViewBag.AdditionalReservationView = settings.AdditionalFormView;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning($"Error fetching Reservation configuration: {ex.Message}");
+                // Default to CarRental if configuration fetch fails
+            }
+
             // Store the return URL for cancellation
             // Check if returnUrl is not coming from PortalReservationController
             if (!string.IsNullOrEmpty(returnUrl) && !returnUrl.Contains("/PortalReservation/"))
@@ -90,6 +113,29 @@ namespace Portal.Controllers
             var reservation = viewModel.Reservation;
             reservation.DateReceived = DateTime.Now;
             reservation.Status = "New";
+
+            // Fetch reservation configuration to determine reservation type
+            try
+            {
+                var configs = await _Configuration.GetPortalConfigurationByNameAsync("Reservation");
+                if (configs != null && configs.Count > 0 && configs.First().IsEnabled)
+                {
+                    var config = configs.First();
+                    if (!string.IsNullOrEmpty(config.Settings))
+                    {
+                        var settings = System.Text.Json.JsonSerializer.Deserialize<InternalEmailNotificationJsonModel>(config.Settings ?? "");
+                        if (settings != null && !string.IsNullOrEmpty(settings.AdditionalFormView))
+                        {
+                            ViewBag.AdditionalReservationView = settings.AdditionalFormView;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning($"Error fetching Reservation configuration: {ex.Message}");
+                // Default to CarRental if configuration fetch fails
+            }
 
             if (ModelState.IsValid)
             {

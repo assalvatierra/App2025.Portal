@@ -6,6 +6,7 @@ namespace Portal.Models
 {
     public class InternalEmailNotificationJsonModel
     {
+        public string? AdditionalFormView { get; set; }
         public string? InternalNotificationEmail { get; set; }
         public string? InternalNotificationEmailSubject { get; set; }
         public string? InternalNotificationEmailTitle { get; set; }
