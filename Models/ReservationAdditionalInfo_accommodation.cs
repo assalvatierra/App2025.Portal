@@ -4,11 +4,11 @@ namespace Portal.Models
     {
         public DateTime? CheckInDate { get; set; }
 
-        public TimeSpan? CheckInTime { get; set; }
+        public string? CheckInTime { get; set; }
 
         public DateTime? CheckOutDate { get; set; }
 
-        public TimeSpan? CheckOutTime { get; set; }
+        public string? CheckOutTime { get; set; }
 
         public int? NumberOfRooms { get; set; }
 

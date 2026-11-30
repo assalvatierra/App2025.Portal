@@ -4,8 +4,10 @@
     var hasItem = Model.Item?.PortalItem != null;
     var hasPrices = Model.Item?.PortalItem?.PortalItemPrices?.Any() ?? false;
     var nightPrice = Model.Item?.PortalItem?.PortalItemPrices?.FirstOrDefault(p => p.BaseUnit == "Night");
+    var dayPrice = Model.Item?.PortalItem?.PortalItemPrices?.FirstOrDefault(p => p.BaseUnit == "Day");
     var basePrice = nightPrice?.BasePrice ?? 0;
-    var baseCurrency = (nightPrice?.BaseCurrency ?? "PHP").Trim().Replace("\t", "");
+    var dayBasePrice = dayPrice?.BasePrice ?? 0;
+    var baseCurrency = (nightPrice?.BaseCurrency ?? dayPrice?.BaseCurrency ?? "PHP").Trim().Replace("\t", "");
 }
 
 <div class="mb-4">
@@ -20,7 +22,12 @@
 
         <div class="col-md-6 mb-3">
             <label asp-for="ReservationAdditionalInfo_accommodation.CheckInTime" class="form-label">Check-In Time</label>
-            <input asp-for="ReservationAdditionalInfo_accommodation.CheckInTime" type="time" class="form-control" />
+            <select asp-for="ReservationAdditionalInfo_accommodation.CheckInTime" class="form-control">
+                <option value="">-- Select Check-In Time --</option>
+                <option value="Morning">Morning (Before 12nn)</option>
+                <option value="Afternoon" selected>Afternoon (12nn - 6pm)</option>
+                <option value="Evening">Evening (After 6pm)</option>
+            </select>
             <span asp-validation-for="ReservationAdditionalInfo_accommodation.CheckInTime" class="text-danger"></span>
         </div>
     </div>
@@ -34,7 +41,12 @@
 
         <div class="col-md-6 mb-3">
             <label asp-for="ReservationAdditionalInfo_accommodation.CheckOutTime" class="form-label">Check-Out Time</label>
-            <input asp-for="ReservationAdditionalInfo_accommodation.CheckOutTime" type="time" class="form-control" />
+            <select asp-for="ReservationAdditionalInfo_accommodation.CheckOutTime" class="form-control">
+                <option value="">-- Select Check-Out Time --</option>
+                <option value="Morning" selected>Morning (Before 12nn)</option>
+                <option value="Afternoon">Afternoon (12nn - 6pm)</option>
+                <option value="Evening">Evening (After 6pm)</option>
+            </select>
             <span asp-validation-for="ReservationAdditionalInfo_accommodation.CheckOutTime" class="text-danger"></span>
         </div>
     </div>
@@ -42,13 +54,13 @@
     <div class="row">
         <div class="col-md-6 mb-3">
             <label asp-for="ReservationAdditionalInfo_accommodation.NumberOfRooms" class="form-label">Number of Rooms</label>
-            <input asp-for="ReservationAdditionalInfo_accommodation.NumberOfRooms" type="number" min="1" class="form-control" placeholder="Enter number of rooms" />
+            <input asp-for="ReservationAdditionalInfo_accommodation.NumberOfRooms" type="number" min="1" class="form-control" placeholder="Enter number of rooms" value="1" />
             <span asp-validation-for="ReservationAdditionalInfo_accommodation.NumberOfRooms" class="text-danger"></span>
         </div>
 
         <div class="col-md-6 mb-3">
             <label asp-for="ReservationAdditionalInfo_accommodation.NumberOfGuests" class="form-label">Number of Guests</label>
-            <input asp-for="ReservationAdditionalInfo_accommodation.NumberOfGuests" type="number" min="1" class="form-control" placeholder="Enter number of guests" />
+            <input asp-for="ReservationAdditionalInfo_accommodation.NumberOfGuests" type="number" min="1" class="form-control" placeholder="Enter number of guests" value="2" />
             <span asp-validation-for="ReservationAdditionalInfo_accommodation.NumberOfGuests" class="text-danger"></span>
         </div>
     </div>
@@ -61,7 +73,7 @@
         </div>
     </div>
 
-    @if (Model.Item?.PortalItem != null && basePrice > 0)
+    @if (Model.Item?.PortalItem != null && (basePrice > 0 || dayBasePrice > 0))
     {
         <div class="row">
             <div class="col-12 mb-3">
@@ -70,8 +82,10 @@
                         <div>
                             <strong>Estimated Total Cost:</strong>
                             <span id="estimatedCost" class="fs-5 text-primary">@baseCurrency 0.00</span>
+                            <br />
+                            <small id="costBreakdown" class="text-muted"></small>
                         </div>
-                        <small class="text-muted">Base Rate: @basePrice.ToString("N2") @baseCurrency / Night</small>
+                        <small id="rateInfo" class="text-muted">Base Rate: @basePrice.ToString("N2") @baseCurrency / Night</small>
                     </div>
                 </div>
             </div>
@@ -82,6 +96,7 @@
 <script>
     (function() {
         const basePrice = @basePrice;
+        const dayBasePrice = @dayBasePrice;
         const currency = '@Html.Raw(baseCurrency)';
         const checkInDateInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.CheckInDate)');
         const checkInTimeInput = document.getElementById('@Html.IdFor(m => m.ReservationAdditionalInfo_accommodation.CheckInTime)');
@@ -94,24 +109,71 @@
         let totalCost = 0.00;
 
         // Function to calculate nights between check-in and check-out
+        // Counts by date difference, ignoring time of day
+        // Example: Nov 29 11pm to Nov 30 5am = 1 night
         function calculateNights() {
             if (!checkInDateInput?.value || !checkOutDateInput?.value) {
                 return 0;
             }
             const checkIn = new Date(checkInDateInput.value);
             const checkOut = new Date(checkOutDateInput.value);
-            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+
+            // Set time to midnight (00:00:00) to count only date differences
+            checkIn.setHours(0, 0, 0, 0);
+            checkOut.setHours(0, 0, 0, 0);
+
+            // Calculate difference in days
+            const nights = (checkOut - checkIn) / (1000 * 60 * 60 * 24);
             return Math.max(0, nights);
+        }
+
+        // Function to determine if we should use daily rate or nightly rate
+        function getApplicableRate() {
+            const nights = calculateNights();
+            // If same day (0 nights) and day rate is available, use day rate
+            if (nights === 0 && dayBasePrice > 0) {
+                return { rate: dayBasePrice, type: 'Day' };
+            }
+            // Otherwise use night rate
+            return { rate: basePrice, type: 'Night' };
         }
 
         // Function to calculate and display the estimated cost
         function calculateEstimatedCost() {
             const nights = calculateNights();
-            totalCost = basePrice * nights;
+            const rooms = numberOfRoomsInput?.value ? parseInt(numberOfRoomsInput.value) : 1;
+            const applicableRate = getApplicableRate();
+            const rateMultiplier = (nights === 0 && applicableRate.type === 'Day') ? 1 : nights;
+
+            totalCost = applicableRate.rate * rateMultiplier * rooms;
 
             if (estimatedCostDisplay) {
                 const formattedCost = totalCost.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
                 estimatedCostDisplay.textContent = currency + ' ' + formattedCost;
+            }
+
+            // Update rate info display
+            const rateInfo = document.getElementById('rateInfo');
+            if (rateInfo) {
+                const formattedRate = applicableRate.rate.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                rateInfo.textContent = `Base Rate: ${formattedRate} ${currency} / ${applicableRate.type}`;
+            }
+
+            // Display cost breakdown
+            const costBreakdown = document.getElementById('costBreakdown');
+            if (costBreakdown) {
+                const applicableRate = getApplicableRate();
+                const formattedRate = applicableRate.rate.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+                if (nights === 0 && applicableRate.type === 'Day') {
+                    // Same day - use day rate
+                    costBreakdown.textContent = `(${formattedRate} ${currency}/day × 1 day × ${rooms} room${rooms !== 1 ? 's' : ''})`;
+                } else if (nights > 0) {
+                    // Multiple nights - use night rate
+                    costBreakdown.textContent = `(${formattedRate} ${currency}/night × ${nights} night${nights !== 1 ? 's' : ''} × ${rooms} room${rooms !== 1 ? 's' : ''})`;
+                } else {
+                    costBreakdown.textContent = '';
+                }
             }
         }
 
@@ -123,6 +185,10 @@
         if (checkOutDateInput) {
             checkOutDateInput.addEventListener('input', calculateEstimatedCost);
             checkOutDateInput.addEventListener('change', calculateEstimatedCost);
+        }
+        if (numberOfRoomsInput) {
+            numberOfRoomsInput.addEventListener('input', calculateEstimatedCost);
+            numberOfRoomsInput.addEventListener('change', calculateEstimatedCost);
         }
 
         // Calculate on page load if there are already values
