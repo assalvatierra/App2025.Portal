@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Libraries/">
+    <Project Path="Libraries/PaymentService/PaymentService.csproj" Id="fa93645a-e229-4524-813c-ac0f1ee6e115" />
+  </Folder>
   <Project Path="Portal.csproj">
     <BuildType Project="Debug" />
   </Project>
