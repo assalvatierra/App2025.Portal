@@ -41,6 +41,7 @@
 
 
         <!-- Section: Specifications -->
+        @* TODO: should be flexible to accommodate different item types *@ 
         @await Html.PartialAsync("_ItemSpecifications_CarRental", item.PortalItem?.PortalItemSpecs)
         @await Html.PartialAsync("_ItemPrice", item.PortalItem?.PortalItemPrices)
         @if (showActions)
