@@ -22,6 +22,7 @@ namespace Portal.Controllers
         private readonly IVectorSearchService _vectorSearchService;
         private const string VectorDbCacheKey = "VectorDbScheduleSettings";
         private readonly IPortalConfigurationService _portalConfigurationService;
+        private readonly ICtaBoxService _ctaBoxService;
 
         private readonly ILogger<HomeController> _logger;
 
@@ -33,7 +34,8 @@ namespace Portal.Controllers
             IDistributedCache cache,
             IVectorService vectorService,
             IVectorSearchService vectorSearchService,
-            IPortalConfigurationService portalConfigurationService)
+            IPortalConfigurationService portalConfigurationService,
+            ICtaBoxService ctaBoxService)
         {
             _logger = logger;
             _portalItemService = portalItemService;
@@ -43,6 +45,8 @@ namespace Portal.Controllers
             _vectorService = vectorService;
             _vectorSearchService = vectorSearchService;
             _portalConfigurationService = portalConfigurationService;
+            _ctaBoxService = ctaBoxService;
+    
         }
 
         public async Task<IActionResult> Index()
@@ -101,6 +105,8 @@ namespace Portal.Controllers
                 string datafilter = sections?.FirstOrDefault(s => s.Section == "FeaturedArticles")?.DataFilter ?? "FeaturedBlog";
                 ViewBag.FeaturedArticles = await _portalContentService.GetContentsByCategoryAsync(new List<string> { "FeaturedBlog" }, datafilter);
             }
+
+            ViewBag.CtaBox = await _ctaBoxService.GetCtaBoxInfoAsync(); ;
 
             return View();
         }

@@ -21,6 +21,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Lato:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Home.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/footer.css" asp-append-version="true" />
+
     <style>
         :root { --brand:#0d6efd; --nav-bg:#f8fbff; --nav-gradient: linear-gradient(90deg,#ffffff,#f0f6ff); }
         body { font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
@@ -62,6 +64,8 @@
         </main>
     </div>
 
+    <partial name="PrefooterPartial" />
+
     <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2026 - Portal - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
@@ -71,5 +75,51 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    @await RenderSectionAsync("StructuredData", required: false)
+
+    <script type="application/ld+json">
+            {
+              "@@context": "https://schema.org",
+              "@@type": "AutoRental",
+              "@@id": "https://www.ajdavaocarrental.com/#business",
+              "name": "AJ Davao Car Rental",
+              "url": "https://www.ajdavaocarrental.com/",
+              "image": "https://www.ajdavaocarrental.com/images/logo.png",
+              "telephone": "+63-926-733-5449",
+              "address": {
+                "@@type": "PostalAddress",
+                "streetAddress": "Matina Pangi Rd, Matina Crossing",
+                "addressLocality": "Davao City",
+                "addressRegion": "Davao del Sur",
+                "postalCode": "8000",
+                "addressCountry": "PH"
+              },
+              "geo": {
+                "@@type": "GeoCoordinates",
+                "latitude": "7.06105410620412",
+                "longitude": "125.57030671698767"
+              },
+              "openingHours": "Mo-Su 08:00-20:00",
+              "sameAs": [
+                "https://www.facebook.com/AjDavaoCarRentals",
+                "https://maps.app.goo.gl/wnKZyumZTW8WVxxs7"
+              ],
+              "areaServed": [
+                {
+                  "@@type": "City",
+                  "name": "Davao City"
+                },
+                {
+                  "@@type": "Country",
+                  "name": "Philippines"
+                },
+                {
+                  "@@type": "Airport",
+                  "name": "Davao International Airport"
+                }
+              ]
+            }
+    </script>
+
 </body>
 </html>

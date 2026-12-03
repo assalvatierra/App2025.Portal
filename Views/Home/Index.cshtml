@@ -223,6 +223,25 @@
         </div>
     </section>
 }
+
+<!-- ==========================================
+     SECTION: ABOUT US
+     ========================================== -->
+<section class="seo-locations-section" aria-labelledby="locations-heading">
+    <h2 id="locations-heading">About AJ Davao Car Rental</h2>
+    <p class="section-intro">
+        AJ Davao Car Rental is a locally owned car rental service offering reliable vehicles for tourists, families, and business travelers. We pride ourselves on excellent customer service, well‑maintained units, and affordable rates that fit every budget.
+    </p>
+
+    @if (ViewBag.CtaBox != null)
+    {
+        @await Html.PartialAsync("_CtaBox", (App2025.Portal.Models.CtaBoxViewModel)ViewBag.CtaBox)
+    }
+
+</section>
+
+
+
 <!-- ==========================================
      SECTION 5: FEATURED ARTICLES
      ========================================== -->
