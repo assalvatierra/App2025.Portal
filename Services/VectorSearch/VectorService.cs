@@ -4,16 +4,20 @@ using Portal.Controllers;
 using Portal.DBServices;
 using Portal.Models;
 using Portal.Services.VectorSearch.Models;
+using System.Text.Json;
 
 namespace Portal.Services.VectorSearch
 {
     public class VectorService: IVectorService
     {
         private const string VectorDbCacheKey = "VectorDbScheduleSettings";
+        private const string VECTOR_CONFIG_NAME = "Vector";
+
         private readonly IDistributedCache _cache;
         private readonly ILogger<VectorService> _logger;
         private readonly IVectorSearchService _vectorSearchService;
         private readonly IPortalItemService _portalItemService;
+        private readonly IPortalConfigurationService _portalConfigurationService;
         private readonly string _collectionName;
         private readonly string _itemCategory;
 
@@ -22,14 +26,56 @@ namespace Portal.Services.VectorSearch
                         ILogger<VectorService> logger,
                         IVectorSearchService vectorSearchService,
                         IPortalItemService portalItemService,
-                        IConfiguration configuration)
+                        IPortalConfigurationService portalConfigurationService)
         {
             _cache = cache;
             _logger = logger;
             _vectorSearchService = vectorSearchService;
             _portalItemService = portalItemService;
-            _collectionName = configuration["Qdrant:CollectionName"] ?? "Default";
-            _itemCategory = configuration["Qdrant:ItemCategory"] ?? "Default";
+            _portalConfigurationService = portalConfigurationService;
+
+            // Load collection name and item category from PortalConfiguration
+            var (collectionName, itemCategory) = LoadVectorConfiguration().Result;
+            _collectionName = collectionName;
+            _itemCategory = itemCategory;
+        }
+
+        private async Task<(string collectionName, string itemCategory)> LoadVectorConfiguration()
+        {
+            try
+            {
+                var configs = await _portalConfigurationService.GetPortalConfigurationByNameAsync(VECTOR_CONFIG_NAME);
+
+                if (configs != null && configs.Count > 0)
+                {
+                    var config = configs.FirstOrDefault();
+                    if (config != null && !string.IsNullOrEmpty(config.Settings))
+                    {
+                        // Deserialize JSON array and get the first element
+                        var settings = JsonSerializer.Deserialize<List<VectorConfigSettings>>(config.Settings);
+                        if (settings != null && settings.Count > 0)
+                        {
+                            var vectorConfig = settings[0];
+                            return (
+                                vectorConfig.CollectionName ?? "Default",
+                                vectorConfig.ItemCategory ?? "Default"
+                            );
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to load Vector configuration from PortalConfiguration. Using defaults.");
+            }
+
+            return ("Default", "Default");
+        }
+
+        private class VectorConfigSettings
+        {
+            public string? CollectionName { get; set; }
+            public string? ItemCategory { get; set; }
         }
 
         public VectorDbScheduleSettings? GetScheduleSetting()

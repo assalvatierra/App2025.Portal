@@ -80,7 +80,8 @@ namespace Portal.DBLayer
                 query = query.Where(c => c.PortalItemCategories.Any(pic => pic.PortalCategory != null && pic.PortalCategory.CategoryType == type));
             }
 
-            return await query.ToListAsync();
+            var result = await query.ToListAsync();
+            return result;
         }
 
         public async Task<List<PortalItem>> GetByIdListAsync(List<int> IdList)
