@@ -13,9 +13,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Libraries\**" />
     <Compile Remove="Tests\**" />
+    <Content Remove="Libraries\**" />
     <Content Remove="Tests\**" />
+    <EmbeddedResource Remove="Libraries\**" />
     <EmbeddedResource Remove="Tests\**" />
+    <None Remove="Libraries\**" />
     <None Remove="Tests\**" />
   </ItemGroup>
 
@@ -54,10 +58,6 @@
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.14.0" />
     <PackageReference Include="Testcontainers" Version="4.16.0" />
     <PackageReference Include="Testcontainers.Qdrant" Version="4.16.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="Libraries\PaymentService\PaymentService.csproj" />
   </ItemGroup>
 
   <ItemGroup>

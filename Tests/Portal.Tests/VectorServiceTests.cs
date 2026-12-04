@@ -17,7 +17,7 @@ namespace Portal.Tests.Services.VectorSearch
         private readonly Mock<IDistributedCache> _mockCache;
         private readonly Mock<IVectorSearchService> _mockVectorSearchService;
         private readonly Mock<IPortalItemService> _mockPortalItemService;
-        private readonly Mock<IConfiguration> _mockConfiguration;
+        private readonly Mock<IPortalConfigurationService> _mockConfigurationService;
         private readonly VectorService _service;
         private const string VectorDbCacheKey = "VectorDbScheduleSettings";
 
@@ -26,7 +26,7 @@ namespace Portal.Tests.Services.VectorSearch
             _mockCache = new Mock<IDistributedCache>();
             _mockVectorSearchService = new Mock<IVectorSearchService>();
             _mockPortalItemService = new Mock<IPortalItemService>();
-            _mockConfiguration = new Mock<IConfiguration>();
+            _mockConfigurationService = new Mock<IPortalConfigurationService>();
 
             var mockLogger = new Mock<ILogger<VectorService>>();
             _service = new VectorService(
@@ -34,7 +34,7 @@ namespace Portal.Tests.Services.VectorSearch
                 mockLogger.Object,
                 _mockVectorSearchService.Object,
                 _mockPortalItemService.Object,
-                _mockConfiguration.Object);
+                _mockConfigurationService.Object);
         }
 
         #region GetScheduleSetting Tests
