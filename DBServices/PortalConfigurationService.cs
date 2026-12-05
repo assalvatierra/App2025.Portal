@@ -1,6 +1,7 @@
 ﻿using Erp.Domain.Models;
 using Portal.DBLayer;
 using Microsoft.Extensions.Configuration;
+using Portal.Models;
 
 namespace Portal.DBServices
 {
@@ -42,6 +43,26 @@ namespace Portal.DBServices
                 }
             }
             return Task.FromResult(string.Empty);
+        }
+
+        public async Task<DatafilterResult> GetDatafilter(string configName, string section, string defaultValue, string defaultTitle = "")
+        {
+            var configurations = await GetPortalConfigurationByNameAsync(configName);
+            var config = configurations?.FirstOrDefault();
+            if (config != null && !string.IsNullOrEmpty(config.Settings))
+            {
+                var homeConfig = System.Text.Json.JsonSerializer.Deserialize<HomeConfiguration>(config.Settings);
+                var sections = homeConfig?.Sections?.Where(s => s.Enabled).ToList();
+                var foundSection = sections?.FirstOrDefault(s => s.Section == section);
+                if (foundSection != null)
+                {
+                    return new DatafilterResult(
+                        foundSection.DataFilter ?? defaultValue,
+                        foundSection.Title ?? defaultTitle
+                    );
+                }
+            }
+            return new DatafilterResult(defaultValue, defaultTitle);
         }
     }
 }
