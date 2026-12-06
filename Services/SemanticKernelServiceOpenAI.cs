@@ -18,20 +18,23 @@ namespace Portal.Services
         private readonly IPortalCategoryServices _portalCategoryService;
         private readonly IPortalContentService _portalContentService;
         private readonly IPortalConfigurationService _portalConfigurationService;
+        private readonly ReservationPlugin _reservationPlugin;
 
         public SemanticKernelServiceOpenAI(IConfiguration configuration, 
             ILogger<SemanticKernelServiceOpenAI> logger, 
             IPortalItemService portalItemService,
             IPortalCategoryServices portalCategoryService,
             IPortalContentService portalContentService,
-            IPortalConfigurationService portalConfigurationService
+            IPortalConfigurationService portalConfigurationService,
+            ReservationPlugin reservationPlugin
             )
         {
             _logger = logger;
             _portalItemService = portalItemService;
             _portalCategoryService = portalCategoryService;
             _portalConfigurationService = portalConfigurationService;
-            _portalContentService = portalContentService;   
+            _portalContentService = portalContentService;
+            _reservationPlugin = reservationPlugin;
 
             // Get OpenAI configuration from appsettings
             var openAIApiKey = configuration["OpenAI:ApiKey"];
@@ -76,6 +79,7 @@ namespace Portal.Services
             _kernel.Plugins.AddFromObject(envInfo);
             _kernel.Plugins.AddFromObject(productsPlugin);
             _kernel.Plugins.AddFromObject(contentPlugin);
+            _kernel.Plugins.AddFromObject(_reservationPlugin);
 
             _chatCompletionService = _kernel.GetRequiredService<IChatCompletionService>();
         }
@@ -93,7 +97,6 @@ namespace Portal.Services
                 var chatHistoryObj = new ChatHistory();
                 chatHistoryObj.AddSystemMessage(@"You are an AI assistant for a car rental company. 
 You provide helpful, accurate, and friendly responses about car rental services, pricing, fleet information, policies, and bookings.
-Do not perform any booking or reservation request. User can make booking in the homepage.
 Keep responses concise and professional.Maintain a chat friendly format in the responses and avoid markdown formatting.");
 
                 // Add previous chat history if provided

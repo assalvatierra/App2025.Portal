@@ -11,6 +11,7 @@ using Portal.Services.MessageBroker;
 using Portal.Services.Observability;
 using Serilog;
 using Portal.Services.VectorSearch;
+using Portal.Services.SemanticKernelPlugins;
 
 // Configure Serilog before building the host
 Log.Logger = new LoggerConfiguration()
@@ -66,6 +67,7 @@ try
      * CACHING CONFIGURATION  
      */
     builder.Services.AddCachingServices(builder.Configuration);
+builder.Services.AddMemoryCache();
     //builder.Services.AddDistributedMemoryCache();
 
 
@@ -96,6 +98,7 @@ builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<ISitemapService, SitemapService>();
 builder.Services.AddScoped<ICtaBoxService, CtaBoxService>();
 builder.Services.AddScoped<ISemanticKernelService, SemanticKernelServiceOpenAI>();
+builder.Services.AddScoped<ReservationPlugin>();
 
 builder.Services.AddScoped<IVectorService, VectorService>();
 builder.Services.AddScoped<IVectorSearchService, QdrantVectorSearchService>();
