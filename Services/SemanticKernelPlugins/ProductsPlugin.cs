@@ -9,27 +9,34 @@ namespace Portal.Services.SemanticKernelPlugins
     {
         private readonly IPortalItemService _portalItemService;
         private readonly IPortalCategoryServices _portalCategoryService;
+        private readonly IPortalConfigurationService _portalConfigurationService;
 
 
         public ProductsPlugin(
             IPortalItemService portalItemService,
-            IPortalCategoryServices portalCategoryService
+            IPortalCategoryServices portalCategoryService,
+            IPortalConfigurationService portalConfigurationService
             )
         {
             _portalItemService = portalItemService;
             _portalCategoryService = portalCategoryService;
+            _portalConfigurationService = portalConfigurationService;
         }
 
         [KernelFunction("get_product_categories")]
         [Description("Gets a list of available Product categories")]
         public async Task<string> GetProductCategories()
         {
+            // Get CategoryType from configuration
+            var datafilter = await _portalConfigurationService.GetDatafilter("HomePage", "ProductCategories", "Product");
+            string categoryType = datafilter.DataFilter;
+
             // Implementation to retrieve product categories
             var categories = await _portalCategoryService.GetAllByStatusAsync("Active");
 
-            // fetch categories for Product
+            // fetch categories for the configured type
             var productCategories = categories
-                .Where(c => c.PortalCategory?.CategoryType == "Product")
+                .Where(c => c.PortalCategory?.CategoryType == categoryType)
                 .Select(c => new
                 {
                     CategoryName = c.PortalCategory?.Name,
@@ -54,8 +61,12 @@ namespace Portal.Services.SemanticKernelPlugins
             string sCat = CategoryName ?? "";
             try
             {
+                // Get CategoryType from configuration
+                var datafilter = await _portalConfigurationService.GetDatafilter("HomePage", "ProductCategories", "Product");
+                string categoryType = datafilter.DataFilter;
+
                 // Implementation to retrieve products
-                var items = (await _portalItemService.GetItemsByCategory(sCat, "Product"));
+                var items = (await _portalItemService.GetItemsByCategory(sCat, categoryType));
 
                 var products = items.Select(p=>
                         new { 

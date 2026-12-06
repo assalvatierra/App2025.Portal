@@ -17,17 +17,20 @@ namespace Portal.Services
         private readonly IPortalItemService _portalItemService;
         private readonly IPortalCategoryServices _portalCategoryService;
         private readonly IPortalContentService _portalContentService;
+        private readonly IPortalConfigurationService _portalConfigurationService;
 
         public SemanticKernelServiceOllama(IConfiguration configuration, 
             ILogger<SemanticKernelServiceOllama> logger, 
             IPortalItemService portalItemService,
             IPortalCategoryServices portalCategoryService,
-            IPortalContentService portalContentService  
+            IPortalContentService portalContentService,
+            IPortalConfigurationService portalConfigurationService
             )
         {
             _logger = logger;
             _portalItemService = portalItemService;
             _portalCategoryService = portalCategoryService;
+            _portalConfigurationService = portalConfigurationService;
             _portalContentService = portalContentService;   
 
             // Get Ollama configuration from appsettings
@@ -44,7 +47,7 @@ namespace Portal.Services
             _kernel = builder.Build();
             // Prepare the agent tools/plugins
             EnvInfoPlugin envInfo = new EnvInfoPlugin();
-            ProductsPlugin productsPlugin = new ProductsPlugin(_portalItemService, _portalCategoryService);
+            ProductsPlugin productsPlugin = new ProductsPlugin(_portalItemService, _portalCategoryService, _portalConfigurationService);
             ContentsPlugin contentPlugin = new ContentsPlugin(_portalContentService);
 
             //string temp = await productsPlugin.GetProducts();

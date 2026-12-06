@@ -17,17 +17,20 @@ namespace Portal.Services
         private readonly IPortalItemService _portalItemService;
         private readonly IPortalCategoryServices _portalCategoryService;
         private readonly IPortalContentService _portalContentService;
+        private readonly IPortalConfigurationService _portalConfigurationService;
 
         public SemanticKernelServiceOpenAI(IConfiguration configuration, 
             ILogger<SemanticKernelServiceOpenAI> logger, 
             IPortalItemService portalItemService,
             IPortalCategoryServices portalCategoryService,
-            IPortalContentService portalContentService  
+            IPortalContentService portalContentService,
+            IPortalConfigurationService portalConfigurationService
             )
         {
             _logger = logger;
             _portalItemService = portalItemService;
             _portalCategoryService = portalCategoryService;
+            _portalConfigurationService = portalConfigurationService;
             _portalContentService = portalContentService;   
 
             // Get OpenAI configuration from appsettings
@@ -67,7 +70,7 @@ namespace Portal.Services
 
             // Prepare the agent tools/plugins
             EnvInfoPlugin envInfo = new EnvInfoPlugin();
-            ProductsPlugin productsPlugin = new ProductsPlugin(_portalItemService, _portalCategoryService);
+            ProductsPlugin productsPlugin = new ProductsPlugin(_portalItemService, _portalCategoryService, _portalConfigurationService);
             ContentsPlugin contentPlugin = new ContentsPlugin(_portalContentService);
 
             _kernel.Plugins.AddFromObject(envInfo);
