@@ -18,17 +18,20 @@ namespace Portal.Services.SemanticKernelPlugins
         private readonly IReservationService _reservationService;
         private readonly IPortalConfigurationService _portalConfigurationService;
         private readonly IMemoryCache _memoryCache;
+        private readonly IPortalItemService _portalItemService;
 
         public ReservationPlugin(
             IPortalReservationService portalReservationService,
             IReservationService reservationService,
             IPortalConfigurationService portalConfigurationService,
-            IMemoryCache memoryCache)
+            IMemoryCache memoryCache,
+            IPortalItemService portalItemService)
         {
             _portalReservationService = portalReservationService;
             _reservationService = reservationService;
             _portalConfigurationService = portalConfigurationService;
             _memoryCache = memoryCache;
+            _portalItemService = portalItemService;
         }
 
         private static string GetOtpKey(int reservationId) => $"ReservationOtp_{reservationId}";
@@ -80,6 +83,7 @@ namespace Portal.Services.SemanticKernelPlugins
 
         /// <summary>
         /// Creates a new reservation record and returns workflow guidance indicating OTP is required.
+        /// Supports flexible reservation types with schema-agnostic JSON data storage.
         /// </summary>
         [KernelFunction("create_reservation")]
         [Description("Creates a new reservation and returns the reservation id. OTP validation is required as the next step.")]
@@ -87,22 +91,18 @@ namespace Portal.Services.SemanticKernelPlugins
             [Description("Customer full name")] string customerName,
             [Description("Customer email where OTP will be sent")] string contactEmail,
             [Description("Optional customer contact number")] string? contactNo = null,
-            [Description("Optional portal item id related to reservation")] int? portalItemId = null,
-            [Description("Reservation transaction type")] string transactionType = "Reservation",
-            [Description("Additional reservation details in JSON format:"+
-            @"{
-            'PickupLocation': 'Airport',
-            'PickupInfo': 'Flight-123',
-            'PickupDate': '2026-12-01',
-            'PickupTime': '06:00',
-            'DestinationArea': 'City Limits',
-            'DestinationInfo': 'Hotel',
-            'NumberOfDays': 1,
-            'CalculatedCost': 4500,
-            'BaseRate': 3500,
-            'BaseCurrency': 'PHP'
-            }"
-            )] string? jsonData = null)
+            [Description("Required portal item id. "+
+            "MUST call get_available_items_by_category first to discover products. "+
+            "DO NOT proceed with create_reservation if this is null. "+
+            "Do not assume a value. User should choose the item. Guide user to select the appropriate item.")] int? portalItemId = null,
+            [Description("Reservation transaction type. Examples: CarRental, CampingBooking, HotelReservation, TourBooking, BoatRental, etc.")] string transactionType = "Reservation",
+            [Description("Flexible JSON data for reservation details. Schema varies by transactionType. " +
+                "CAR_RENTAL: {PickupLocation, PickupDate, PickupTime, DestinationArea, NumberOfDays, CalculatedCost, BaseCurrency}. Notes: CalculatedCost is number of days * base rate. And add additional 1,000 per per night to base rate for out of town trips(pickup or destination)." +
+                "CAMPING: {CheckInDate, CheckOutDate, CampingSpot, NumberOfGuests, TentType, Amenities, TotalCost, Currency}. " +
+                "HOTEL: {CheckInDate, CheckOutDate, RoomType, NumberOfRooms, NumberOfGuests, SpecialRequests, TotalCost, Currency}. " +
+                "TOUR: {TourName, TourDate, Duration, NumberOfPeople, Destination, PickupLocation, TotalCost, Currency}. " +
+                "BOAT_RENTAL: {BoatType, DeparturePoint, Destination, PickupDate, PickupTime, NumberOfPeople, Duration, TotalCost, Currency}. " +
+                "Provide all relevant fields as a JSON string for the specific transaction type.")] string? jsonData = null)
         {
             if (string.IsNullOrWhiteSpace(customerName) || string.IsNullOrWhiteSpace(contactEmail))
             {
@@ -115,6 +115,19 @@ namespace Portal.Services.SemanticKernelPlugins
                 };
 
                 return JsonSerializer.Serialize(invalidResponse);
+            }
+
+            if (!portalItemId.HasValue || portalItemId.Value <= 0)
+            {
+                var noItemResponse = new ReservationPluginResponse
+                {
+                    Success = false,
+                    Message = "Portal Item ID is required to create a reservation. User must select an item first.",
+                    OtpRequired = false,
+                    NextAction = "Call get_available_items_by_category to show available products, then get_item_by_id to confirm selection, then create_reservation with the portalItemId."
+                };
+
+                return JsonSerializer.Serialize(noItemResponse);
             }
 
             var reservation = new PortalReservation
@@ -384,6 +397,102 @@ namespace Portal.Services.SemanticKernelPlugins
             };
 
             return JsonSerializer.Serialize(invalidResponse);
+        }
+
+        [KernelFunction("get_available_items_by_category")]
+        [Description("Retrieve available portal items by category and optional type. Call this first to help the user discover and select an appropriate item for their reservation.")]
+        public async Task<string> GetAvailableItemsByCategory(
+            [Description("Item category (e.g., 'Vehicles', 'Accommodations', 'Activities')")] string category,
+            [Description("Optional item type to narrow results")] string? type = null)
+        {
+            try
+            {
+                var items = await _portalItemService.GetItemsByCategory(category, type);
+
+                if (items == null || items.Count == 0)
+                {
+                    return JsonSerializer.Serialize(new
+                    {
+                        Success = false,
+                        Message = $"No items found for category '{category}'" + (string.IsNullOrEmpty(type) ? "" : $" and type '{type}'"),
+                        Items = new List<object>()
+                    });
+                }
+
+                var itemsList = items.Select(item => new
+                {
+                    PortalItemId = item.PortalItem?.Id ?? 0,
+                    Name = item.PortalItem?.Name ?? "Unknown",
+                    Title = item.Title,
+                    Description = item.Description,
+                    ImageUrl = item.ImageUrl
+                }).Where(i => i.PortalItemId > 0).ToList();
+
+                return JsonSerializer.Serialize(new
+                {
+                    Success = true,
+                    Category = category,
+                    Type = type,
+                    Count = itemsList.Count,
+                    Items = itemsList,
+                    NextAction = "User should select one item. Call get_item_by_id with the chosen PortalItemId to verify details, then create_reservation."
+                });
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new
+                {
+                    Success = false,
+                    Message = $"Error retrieving items: {ex.Message}"
+                });
+            }
+        }
+
+        [KernelFunction("get_item_by_id")]
+        [Description("Retrieve detailed information about a specific portal item by ID. Call this to verify item details before creating a reservation.")]
+        public async Task<string> GetItemById(
+            [Description("The portal item ID to retrieve")] int portalItemId)
+        {
+            if (portalItemId <= 0)
+            {
+                return JsonSerializer.Serialize(new
+                {
+                    Success = false,
+                    Message = "Invalid portal item ID. Must be greater than 0."
+                });
+            }
+
+            try
+            {
+                var item = await _portalItemService.GetByIdAsync(portalItemId);
+
+                if (item == null)
+                {
+                    return JsonSerializer.Serialize(new
+                    {
+                        Success = false,
+                        Message = $"Portal item with ID {portalItemId} not found."
+                    });
+                }
+
+                return JsonSerializer.Serialize(new
+                {
+                    Success = true,
+                    PortalItemId = item.Id,
+                    Name = item.Name,
+                    Description = item.Description,
+                    Message = "Item verified. Ready to create reservation with this item.",
+                    NextAction = "Call create_reservation with portalItemId=" + item.Id
+                });
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new
+                {
+                    Success = false,
+                    Message = $"Error retrieving item: {ex.Message}"
+                });
+            }
         }
     }
 }
