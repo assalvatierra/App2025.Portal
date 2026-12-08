@@ -97,7 +97,7 @@ namespace Portal.Services.SemanticKernelPlugins
             "Do not assume a value. User should choose the item. Guide user to select the appropriate item.")] int? portalItemId = null,
             [Description("Reservation transaction type. Examples: CarRental, CampingBooking, HotelReservation, TourBooking, BoatRental, etc.")] string transactionType = "Reservation",
             [Description("Flexible JSON data for reservation details. Schema varies by transactionType. " +
-                "CAR_RENTAL: {PickupLocation, PickupDate, PickupTime, DestinationArea, NumberOfDays, CalculatedCost, BaseCurrency}. Notes: CalculatedCost is number of days * base rate. And add additional 1,000 per per night to base rate for out of town trips(pickup or destination)." +
+                "CAR_RENTAL: {PickupLocation, PickupDate, PickupTime, DestinationArea, NumberOfDays, CalculatedCost, BaseCurrency}. Note for CAR_RENTAL: CalculatedCost is number of days * base rate. And add additional 1,000 per per night to base rate for out of town trips(pickup or destination)." +
                 "CAMPING: {CheckInDate, CheckOutDate, CampingSpot, NumberOfGuests, TentType, Amenities, TotalCost, Currency}. " +
                 "HOTEL: {CheckInDate, CheckOutDate, RoomType, NumberOfRooms, NumberOfGuests, SpecialRequests, TotalCost, Currency}. " +
                 "TOUR: {TourName, TourDate, Duration, NumberOfPeople, Destination, PickupLocation, TotalCost, Currency}. " +
