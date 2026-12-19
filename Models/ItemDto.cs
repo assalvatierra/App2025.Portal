@@ -1,4 +1,4 @@
-﻿using Erp.Domain.Models;
+﻿using Portal.Domain.Models;
 using System.Text.Json;
 
 namespace Portal.Models

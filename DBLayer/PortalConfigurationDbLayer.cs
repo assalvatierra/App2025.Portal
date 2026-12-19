@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Erp.Domain.Models;
+using Portal.Domain.Models;
 using Portal.Data;
 
 namespace Portal.DBLayer

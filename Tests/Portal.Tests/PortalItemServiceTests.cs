@@ -1,6 +1,6 @@
 using Xunit;
 using Moq;
-using Erp.Domain.Models;
+using Portal.Domain.Models;
 using Portal.DBLayer;
 using Portal.DBServices;
 using Portal.Models;

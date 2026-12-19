@@ -1,4 +1,4 @@
-﻿using Erp.Domain.Models;
+﻿using Portal.Domain.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;

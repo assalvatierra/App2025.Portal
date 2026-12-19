@@ -1,4 +1,4 @@
-using Erp.Domain.Models;
+using Portal.Domain.Models;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.SemanticKernel;
 using Portal.DBServices;

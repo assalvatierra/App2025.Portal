@@ -1,4 +1,4 @@
-using Erp.Domain.Models;
+using Portal.Domain.Models;
 
 namespace Portal.DBLayer
 {

@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
-namespace Erp.Domain.Models;
+namespace Portal.Domain.Models;
 
 public partial class PortalConfiguration
 {

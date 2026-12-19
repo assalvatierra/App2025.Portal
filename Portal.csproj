@@ -61,7 +61,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="Libraries\Portal.Domain\Portal.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Instructions\Docker\" />
+    <Folder Include="Models\Domain\" />
     <Folder Include="ViewModels\" />
     <Folder Include="wwwroot\images\" />
   </ItemGroup>

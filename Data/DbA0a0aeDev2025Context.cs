@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Portal.Domain.Models;
 
-namespace Erp.Domain.Models;
+namespace Portal.Data;
 
 public partial class DbA0a0aeDev2025Context : DbContext
 {

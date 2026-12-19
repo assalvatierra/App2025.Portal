@@ -1,4 +1,4 @@
-using Erp.Domain.Models;
+using Portal.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Portal.Data;
 

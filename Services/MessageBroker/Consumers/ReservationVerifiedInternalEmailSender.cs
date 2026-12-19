@@ -1,5 +1,5 @@
 using Portal.Services.MessageBroker.Events;
-using Erp.Domain.Models;
+using Portal.Domain.Models;
 
 namespace Portal.Services.MessageBroker.Consumers
 {
