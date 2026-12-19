@@ -1,5 +1,7 @@
 <Solution>
-  <Folder Name="/Libraries/" />
+  <Folder Name="/Libraries/">
+    <Project Path="Libraries/Portal.Domain/Portal.Domain.csproj" Id="f8b8d6c0-e470-43ba-b546-68ea4cdb280b" />
+  </Folder>
   <Project Path="Portal.csproj">
     <BuildType Project="Debug" />
   </Project>
