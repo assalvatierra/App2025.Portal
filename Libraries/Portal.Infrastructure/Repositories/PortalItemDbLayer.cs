@@ -1,8 +1,9 @@
 using Portal.Domain.Models;
 using Microsoft.EntityFrameworkCore;
-using Portal.Data;
+using Portal.Infrastructure.Data;
+using Portal.Domain.Interfaces;
 
-namespace Portal.DBLayer
+namespace Portal.Infrastructure.Repositories
 {
     public class PortalItemDbLayer : IPortalItemDbLayer
     {
@@ -69,7 +70,7 @@ namespace Portal.DBLayer
                     .Where(p => p.Status == "Active")
                     .OrderByDescending(p => p.ValidFrom)
                 )
-                .Where(p =>!p.IsArchived && p.IsActive)
+                .Where(p => !p.IsArchived && p.IsActive)
                 .AsQueryable();
             if (!string.IsNullOrEmpty(category))
             {

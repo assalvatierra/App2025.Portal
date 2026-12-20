@@ -1,8 +1,5 @@
-namespace Portal.Services.MessageBroker
+namespace Portal.Domain.Models
 {
-    /// <summary>
-    /// Lifecycle status for outbox messages.
-    /// </summary>
     public enum OutboxMessageStatus
     {
         Pending = 0,

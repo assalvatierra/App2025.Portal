@@ -1,8 +1,10 @@
 using System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Portal.Data;
-using Portal.DBLayer;
+using Portal.Infrastructure.Data;
+using Portal.Domain.Models;
+using Portal.Domain.Interfaces;
+using Portal.Infrastructure.Repositories;
 using Portal.DBServices;
 using MassTransit;
 using Portal.Services;

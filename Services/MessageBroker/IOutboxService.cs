@@ -1,3 +1,4 @@
+using Portal.Domain.Models;
 namespace Portal.Services.MessageBroker
 {
     public interface IOutboxService

@@ -1,5 +1,5 @@
 using Moq;
-using Portal.DBLayer;
+using Portal.Domain.Interfaces;
 using Portal.DBServices;
 using Portal.Domain.Models;
 using Xunit;

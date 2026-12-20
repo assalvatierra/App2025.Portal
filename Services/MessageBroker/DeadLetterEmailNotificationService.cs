@@ -3,6 +3,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+using Portal.Domain.Models;
 namespace Portal.Services.MessageBroker
 {
     /// <summary>

@@ -34,8 +34,7 @@ namespace Portal.Services.MessageBroker
                 try
                 {
                     using var scope = _serviceProvider.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<Portal.Data.ApplicationDbContext>();
-
+                    var db = scope.ServiceProvider.GetRequiredService<Portal.Infrastructure.Data.ApplicationDbContext>();
                     var now = DateTime.UtcNow;
                     const int batchSize = 1000;
                     int totalDeleted = 0;

@@ -1,6 +1,6 @@
 using App2025.Portal.Models;
 using Portal.Domain.Models;
-using Portal.DBLayer;
+using Portal.Domain.Interfaces;
 
 namespace Portal.DBServices
 {

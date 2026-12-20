@@ -1,7 +1,6 @@
 using Portal.Domain.Models;
-using Portal.Models;
 
-namespace Portal.DBLayer
+namespace Portal.Domain.Interfaces
 {
     public interface IPortalItemSpecDbLayer
     {

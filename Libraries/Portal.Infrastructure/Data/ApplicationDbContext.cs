@@ -1,9 +1,8 @@
-﻿using Portal.Domain.Models;
+using Portal.Domain.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 
-namespace Portal.Data
+namespace Portal.Infrastructure.Data
 {
     public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
     {
@@ -17,14 +16,14 @@ namespace Portal.Data
         public DbSet<PortalContentCategory> PortalContentCategory { get; set; } = default!;
         public DbSet<PortalContentData> PortalContentData { get; set; } = default!;
         public DbSet<PortalItemPrice> PortalItemPrice { get; set; } = default!;
-        public DbSet<Portal.Services.MessageBroker.OutboxMessage> OutboxMessage { get; set; } = default!;
-        public DbSet<Portal.Services.MessageBroker.ProcessedMessage> ProcessedMessage { get; set; } = default!;
+        public DbSet<OutboxMessage> OutboxMessage { get; set; } = default!;
+        public DbSet<ProcessedMessage> ProcessedMessage { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<Portal.Services.MessageBroker.OutboxMessage>(entity =>
+            builder.Entity<OutboxMessage>(entity =>
             {
                 entity.ToTable("OutboxMessage");
                 entity.HasKey(e => e.Id);
@@ -32,14 +31,14 @@ namespace Portal.Data
 
                 // Ensure Status column exists and has a default value (Pending)
                 entity.Property(e => e.Status)
-                    .HasDefaultValue(Portal.Services.MessageBroker.OutboxMessageStatus.Pending);
+                    .HasDefaultValue(OutboxMessageStatus.Pending);
 
                 // Composite index on status and created time for efficient pending and dead-letter queries
                 entity.HasIndex(e => new { e.Status, e.CreatedAt })
                     .HasDatabaseName("IX_OutboxMessage_Status_CreatedAt");
             });
 
-            builder.Entity<Portal.Services.MessageBroker.ProcessedMessage>(entity =>
+            builder.Entity<ProcessedMessage>(entity =>
             {
                 entity.ToTable("ProcessedMessage");
                 entity.HasKey(e => e.Id);

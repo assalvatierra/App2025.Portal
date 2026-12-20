@@ -1,5 +1,5 @@
 ﻿using Portal.Domain.Models;
-using Portal.DBLayer;
+using Portal.Domain.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Portal.Models;
 

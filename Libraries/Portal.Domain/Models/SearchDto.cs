@@ -1,4 +1,4 @@
-﻿namespace Portal.Models
+namespace Portal.Domain.Models
 {
     public class SearchDto
     {

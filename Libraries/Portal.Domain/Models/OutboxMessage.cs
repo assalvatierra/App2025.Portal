@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Domain.Models
 {
     /// <summary>
-    /// Entity persisted in the outbox table. Published asynchronously by <see cref="OutboxPollingService"/>.
+    /// Entity persisted in the outbox table. Published asynchronously by OutboxPollingService.
     /// </summary>
     [Table("OutboxMessage")]
     public class OutboxMessage

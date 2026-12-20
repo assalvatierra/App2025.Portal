@@ -1,5 +1,5 @@
 ﻿using Portal.Domain.Models;
-using Portal.DBLayer;
+using Portal.Domain.Interfaces;
 using Portal.Models;
 using Portal.Services.Caching;
 using System.Text.Json;

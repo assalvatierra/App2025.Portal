@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Portal.Data;
+using Portal.Infrastructure.Data;
+using Portal.Domain.Models;
 
 namespace Portal.Services.MessageBroker
 {

@@ -1,7 +1,7 @@
 using Xunit;
 using Moq;
 using Portal.Domain.Models;
-using Portal.DBLayer;
+using Portal.Domain.Interfaces;
 using Portal.DBServices;
 using Portal.Models;
 using Portal.Services.Caching;
@@ -210,7 +210,7 @@ namespace Portal.Tests.DBServices
         public async Task SearchItemsAsync_WithValidSearchDto_ShouldReturnMatchingItems()
         {
             // Arrange
-            var searchDto = new SearchDto { searchTerm = "test" };
+            var searchDto = new Portal.Domain.Models.SearchDto { searchTerm = "test" };
             var specs = new List<PortalItemSpec>
             {
                 new PortalItemSpec { Id = 1, PortalItemId = 1 },
@@ -239,7 +239,7 @@ namespace Portal.Tests.DBServices
         public async Task SearchItemsAsync_WithNoMatches_ShouldReturnEmptyList()
         {
             // Arrange
-            var searchDto = new SearchDto { searchTerm = "nonexistent" };
+            var searchDto = new Portal.Domain.Models.SearchDto { searchTerm = "nonexistent" };
             _mockItemSpecsDbLayer.Setup(x => x.GetItemISpecsCriteriaAsync(searchDto))
                 .ReturnsAsync(new List<PortalItemSpec>());
             _mockDbLayer.Setup(x => x.SearchItemsAsync("nonexistent", It.IsAny<List<int>>()))

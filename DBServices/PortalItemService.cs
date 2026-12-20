@@ -1,5 +1,5 @@
 using Portal.Domain.Models;
-using Portal.DBLayer;
+using Portal.Domain.Interfaces;
 using Portal.Models;
 using Portal.Services.Caching;
 
@@ -23,7 +23,7 @@ namespace Portal.DBServices
             return await _db.GetAllAsync();
         }
 
-        public async Task<List<ItemDto>> SearchItemsAsync(SearchDto search)
+        public async Task<List<ItemDto>> SearchItemsAsync(Portal.Domain.Models.SearchDto search)
         {
             var specs = await _dbItemSpecs.GetItemISpecsCriteriaAsync(search);
             List<int> itemIds = specs.Select(s => s.PortalItemId??0).Distinct().ToList();

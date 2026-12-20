@@ -1,6 +1,7 @@
 using System.Text.Json;
 using MassTransit;
 
+using Portal.Domain.Models;
 namespace Portal.Services.MessageBroker
 {
     /// <summary>

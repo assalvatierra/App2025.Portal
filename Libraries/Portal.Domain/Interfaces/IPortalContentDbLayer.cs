@@ -1,7 +1,6 @@
-﻿using Portal.Domain.Models;
-using Portal.Models;
+using Portal.Domain.Models;
 
-namespace Portal.DBLayer
+namespace Portal.Domain.Interfaces
 {
     public interface IPortalContentDbLayer
     {

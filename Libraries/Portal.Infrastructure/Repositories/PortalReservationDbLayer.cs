@@ -1,8 +1,9 @@
 using Portal.Domain.Models;
 using Microsoft.EntityFrameworkCore;
-using Portal.Data;
+using Portal.Infrastructure.Data;
+using Portal.Domain.Interfaces;
 
-namespace Portal.DBLayer
+namespace Portal.Infrastructure.Repositories
 {
     public class PortalReservationDbLayer : IPortalReservationDbLayer
     {

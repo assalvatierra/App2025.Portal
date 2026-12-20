@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Domain.Models
 {
     [Table("ProcessedMessage")]
     public class ProcessedMessage
