@@ -1,6 +1,7 @@
-using Portal.Services.MessageBroker.Events;
+using Portal.Application.Services.MessageBroker;
+using Portal.Application.Services.MessageBroker.Events;
 
-namespace Portal.Services.MessageBroker.Consumers
+namespace Portal.Infrastructure.Services.MessageBroker.Consumers
 {
     /// <summary>
     /// Handles <see cref="ReservationVerified"/> events delivered through the outbox and MassTransit.
@@ -44,3 +45,4 @@ namespace Portal.Services.MessageBroker.Consumers
         }
     }
 }
+

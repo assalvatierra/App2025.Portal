@@ -1,4 +1,4 @@
-namespace Portal.Services.MessageBroker.Events
+namespace Portal.Application.Services.MessageBroker.Events
 {
     /// <summary>
     /// Published when a reservation's OTP has been verified.
@@ -16,3 +16,4 @@ namespace Portal.Services.MessageBroker.Events
         public string? Status { get; set; }
     }
 }
+

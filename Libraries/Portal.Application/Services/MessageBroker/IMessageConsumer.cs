@@ -1,4 +1,4 @@
-namespace Portal.Services.MessageBroker
+namespace Portal.Application.Services.MessageBroker
 {
     /// <summary>
     /// Handles broker messages of a single <see cref="MessageType"/>.
@@ -18,3 +18,4 @@ namespace Portal.Services.MessageBroker
         Task<bool> ConsumeAsync(BrokerMessage message, CancellationToken cancellationToken = default);
     }
 }
+

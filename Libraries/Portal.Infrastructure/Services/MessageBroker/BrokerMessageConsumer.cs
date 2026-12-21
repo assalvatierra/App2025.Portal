@@ -1,6 +1,7 @@
+using Portal.Application.Services.MessageBroker;
 using MassTransit;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     /// <summary>
     /// MassTransit consumer that dispatches each <see cref="BrokerMessage"/> to the
@@ -74,3 +75,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

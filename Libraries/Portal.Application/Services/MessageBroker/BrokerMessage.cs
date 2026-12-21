@@ -1,4 +1,4 @@
-namespace Portal.Services.MessageBroker
+namespace Portal.Application.Services.MessageBroker
 {
     /// <summary>
     /// Represents a message contract for the message broker system.
@@ -68,3 +68,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

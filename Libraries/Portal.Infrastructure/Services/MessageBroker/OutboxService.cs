@@ -1,9 +1,10 @@
+using Portal.Application.Services.MessageBroker;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Portal.Infrastructure.Data;
 using Portal.Domain.Models;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     public class OutboxService : IOutboxService
     {
@@ -78,3 +79,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

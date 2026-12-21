@@ -1,4 +1,4 @@
-namespace Portal.Services.MessageBroker
+namespace Portal.Application.Services.MessageBroker
 {
     public interface IIdempotencyService
     {
@@ -25,3 +25,4 @@ namespace Portal.Services.MessageBroker
         Task<bool> CheckIfProcessedAsync(Guid messageId, string consumerType, CancellationToken cancellationToken = default);
     }
 }
+

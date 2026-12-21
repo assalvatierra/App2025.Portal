@@ -69,7 +69,6 @@
   <ItemGroup>
     <Folder Include="Instructions\Docker\" />
     <Folder Include="Models\Domain\" />
-    <Folder Include="Services\VectorSearch\" />
     <Folder Include="ViewModels\" />
     <Folder Include="wwwroot\images\" />
   </ItemGroup>

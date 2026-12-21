@@ -1,8 +1,8 @@
+using Portal.Application.Services.MessageBroker;
 using System.Diagnostics;
 using System.Text.Json;
-using Portal.Services.Observability;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     /// <summary>
     /// Base class that deserializes <see cref="BrokerMessage.Payload"/> into <typeparamref name="TPayload"/>.
@@ -10,6 +10,7 @@ namespace Portal.Services.MessageBroker
     /// </summary>
     public abstract class MessageConsumerBase<TPayload> : IMessageConsumer where TPayload : class
     {
+        private static readonly ActivitySource ActivitySource = new("Portal.Services.Observability.PortalActivitySource");
         private readonly HashSet<string>? _assignedPartitionKeys;
 
         protected MessageConsumerBase(IEnumerable<string>? assignedPartitionKeys = null)
@@ -24,17 +25,17 @@ namespace Portal.Services.MessageBroker
         public async Task<bool> ConsumeAsync(BrokerMessage message, CancellationToken cancellationToken = default)
         {
             // Create an Activity for this message consumption
-            using var activity = PortalActivitySource.Instance.StartActivity(
-                PortalActivitySource.ActivityNames.MessageConsume,
+            using var activity = ActivitySource.StartActivity(
+                "MessageConsume",
                 ActivityKind.Consumer);
 
             if (activity is not null)
             {
-                activity.SetTag(PortalActivitySource.AttributeNames.MessageId, message.Id);
-                activity.SetTag(PortalActivitySource.AttributeNames.MessageType, MessageType);
+                activity.SetTag("messaging.message_id", message.Id);
+                activity.SetTag("messaging.message_type", MessageType);
                 if (!string.IsNullOrEmpty(message.PartitionKey))
                 {
-                    activity.SetTag(PortalActivitySource.AttributeNames.PartitionKey, message.PartitionKey);
+                    activity.SetTag("messaging.partition_key", message.PartitionKey);
                 }
             }
 
@@ -85,3 +86,4 @@ namespace Portal.Services.MessageBroker
         protected abstract Task HandleAsync(TPayload payload, BrokerMessage message, CancellationToken cancellationToken);
     }
 }
+

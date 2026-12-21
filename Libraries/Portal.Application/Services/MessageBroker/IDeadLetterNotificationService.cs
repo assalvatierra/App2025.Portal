@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Portal.Domain.Models;
-namespace Portal.Services.MessageBroker
+namespace Portal.Application.Services.MessageBroker
 {
     public interface IDeadLetterNotificationService
     {
@@ -12,3 +12,4 @@ namespace Portal.Services.MessageBroker
         Task NotifyAsync(OutboxMessage message, string? exception, CancellationToken cancellationToken = default);
     }
 }
+

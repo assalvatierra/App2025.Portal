@@ -1,8 +1,9 @@
+using Portal.Application.Services.MessageBroker;
 using System.Text.Json;
 using MassTransit;
 
 using Portal.Domain.Models;
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     /// <summary>
     /// Background worker that publishes pending outbox messages to the MassTransit bus.
@@ -113,3 +114,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

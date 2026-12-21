@@ -1,8 +1,9 @@
+using Portal.Application.Services.MessageBroker;
 using System.Text.Json;
 using Portal.Infrastructure.Data;
 using Portal.Domain.Models;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     public class OutboxPublisher : IOutboxPublisher
     {
@@ -38,3 +39,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

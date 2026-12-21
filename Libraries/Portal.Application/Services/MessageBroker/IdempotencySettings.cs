@@ -1,4 +1,4 @@
-namespace Portal.Services.MessageBroker
+namespace Portal.Application.Services.MessageBroker
 {
     public class IdempotencySettings
     {
@@ -6,3 +6,4 @@ namespace Portal.Services.MessageBroker
         public int RetentionDays { get; set; } = 90;
     }
 }
+

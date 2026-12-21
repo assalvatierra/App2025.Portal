@@ -1,36 +1,23 @@
+using Portal.Application.Services.MessageBroker;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Portal.Infrastructure.Data;
-using Portal.Domain.Models;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
-    public class OutboxCleanupService : BackgroundService
+    public class IdempotencyCleanupService : BackgroundService
     {
         private readonly IServiceProvider _serviceProvider;
-        private readonly ILogger<OutboxCleanupService> _logger;
+        private readonly ILogger<IdempotencyCleanupService> _logger;
         private readonly TimeSpan _interval = TimeSpan.FromHours(24);
-        private readonly OutboxCleanupSettings _settings;
 
-        public OutboxCleanupService(
-            IServiceProvider serviceProvider,
-            ILogger<OutboxCleanupService> logger,
-            IOptions<OutboxCleanupSettings> options)
+        public IdempotencyCleanupService(IServiceProvider serviceProvider, ILogger<IdempotencyCleanupService> logger)
         {
             _serviceProvider = serviceProvider;
             _logger = logger;
-            _settings = options.Value;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (!_settings.EnableCleanup)
-            {
-                _logger.LogInformation("Outbox cleanup service is disabled");
-                return;
-            }
-
-            _logger.LogInformation("Outbox cleanup service started with {RetentionDays} day(s) retention", _settings.RetentionDays);
+            _logger.LogInformation("Idempotency cleanup service started");
 
             // Initial delay to avoid running immediately on startup
             try
@@ -39,7 +26,7 @@ namespace Portal.Services.MessageBroker
             }
             catch (OperationCanceledException)
             {
-                _logger.LogInformation("Outbox cleanup service is stopping");
+                _logger.LogInformation("Idempotency cleanup service is stopping");
                 return;
             }
 
@@ -48,18 +35,16 @@ namespace Portal.Services.MessageBroker
                 try
                 {
                     using var scope = _serviceProvider.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-                    var cutoffDate = DateTime.UtcNow.AddDays(-_settings.RetentionDays);
+                    var db = scope.ServiceProvider.GetRequiredService<Portal.Infrastructure.Data.ApplicationDbContext>();
+                    var now = DateTime.UtcNow;
                     const int batchSize = 1000;
                     int totalDeleted = 0;
 
+                    // Delete in batches to avoid locking the table for too long
                     while (!stoppingToken.IsCancellationRequested)
                     {
-                        var rowsDeleted = await db.OutboxMessage
-                            .Where(m => m.Status == OutboxMessageStatus.Processed 
-                                && m.ProcessedAt != null 
-                                && m.ProcessedAt < cutoffDate)
+                        var rowsDeleted = await db.ProcessedMessage
+                            .Where(p => p.ExpiresAt != null && p.ExpiresAt <= now)
                             .Take(batchSize)
                             .ExecuteDeleteAsync(stoppingToken);
 
@@ -69,21 +54,21 @@ namespace Portal.Services.MessageBroker
                         }
 
                         totalDeleted += rowsDeleted;
-                        _logger.LogDebug("Deleted {RowCount} processed outbox messages", rowsDeleted);
+                        _logger.LogDebug("Deleted {RowCount} expired idempotency records", rowsDeleted);
                     }
 
                     if (totalDeleted > 0)
                     {
-                        _logger.LogInformation("Outbox cleanup completed: deleted {TotalCount} processed message(s)", totalDeleted);
+                        _logger.LogInformation("Idempotency cleanup completed: deleted {TotalCount} expired record(s)", totalDeleted);
                     }
                 }
                 catch (OperationCanceledException)
                 {
-                    _logger.LogInformation("Outbox cleanup service is stopping");
+                    _logger.LogInformation("Idempotency cleanup service is stopping");
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error during outbox cleanup");
+                    _logger.LogError(ex, "Error during idempotency cleanup");
                 }
 
                 try
@@ -98,3 +83,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

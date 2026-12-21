@@ -1,7 +1,8 @@
+using Portal.Application.Services.MessageBroker;
 using System.Reflection;
 using MassTransit;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     public static class MessageBrokerServiceExtensions
     {
@@ -57,16 +58,16 @@ namespace Portal.Services.MessageBroker
             // Dead-letter notification service (sends email alerts to configured recipients)
             // To use the email notification service, replace with: DeadLetterEmailNotificationService
             // And configure MessageBroker:DeadLetterNotification:EmailRecipients in appsettings.json
-            services.AddScoped<Portal.Services.MessageBroker.IDeadLetterNotificationService, Portal.Services.MessageBroker.DeadLetterEmailNotificationService>();
+            services.AddScoped<IDeadLetterNotificationService, DeadLetterEmailNotificationService>();
 
             // Idempotency for message consumption
-            services.Configure<Portal.Services.MessageBroker.IdempotencySettings>(configuration.GetSection("MessageBroker:Idempotency"));
-            services.AddScoped<Portal.Services.MessageBroker.IIdempotencyService, Portal.Services.MessageBroker.IdempotencyService>();
-            services.AddHostedService<Portal.Services.MessageBroker.IdempotencyCleanupService>();
+            services.Configure<IdempotencySettings>(configuration.GetSection("MessageBroker:Idempotency"));
+            services.AddScoped<IIdempotencyService, IdempotencyService>();
+            services.AddHostedService<IdempotencyCleanupService>();
 
             // Outbox cleanup for processed messages
-            services.Configure<Portal.Services.MessageBroker.OutboxCleanupSettings>(configuration.GetSection("MessageBroker:OutboxCleanup"));
-            services.AddHostedService<Portal.Services.MessageBroker.OutboxCleanupService>();
+            services.Configure<OutboxCleanupSettings>(configuration.GetSection("MessageBroker:OutboxCleanup"));
+            services.AddHostedService<OutboxCleanupService>();
 
 
             return services;
@@ -77,7 +78,7 @@ namespace Portal.Services.MessageBroker
         /// </summary>
         public static IServiceCollection AddMessageConsumers(this IServiceCollection services, Assembly? assembly = null)
         {
-            assembly ??= typeof(IMessageConsumer).Assembly;
+            assembly ??= typeof(MessageBrokerServiceExtensions).Assembly;
 
             var consumerTypes = assembly.GetTypes()
                 .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(IMessageConsumer).IsAssignableFrom(t));
@@ -91,3 +92,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

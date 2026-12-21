@@ -9,7 +9,7 @@ using Portal.DBServices;
 using MassTransit;
 using Portal.Services;
 using Portal.Services.Caching;
-using Portal.Services.MessageBroker;
+using Portal.Infrastructure.Services.MessageBroker;
 using Portal.Services.Observability;
 using Serilog;
 using Portal.Services.VectorSearch;

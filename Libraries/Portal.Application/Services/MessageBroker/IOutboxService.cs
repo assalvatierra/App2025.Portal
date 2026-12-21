@@ -1,5 +1,5 @@
 using Portal.Domain.Models;
-namespace Portal.Services.MessageBroker
+namespace Portal.Application.Services.MessageBroker
 {
     public interface IOutboxService
     {
@@ -24,3 +24,4 @@ namespace Portal.Services.MessageBroker
         Task MarkAsDeadLetterAsync(Guid id, string error, CancellationToken cancellationToken = default);
     }
 }
+

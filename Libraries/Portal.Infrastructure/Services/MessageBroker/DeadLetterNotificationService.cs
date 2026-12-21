@@ -1,9 +1,10 @@
+using Portal.Application.Services.MessageBroker;
 using Microsoft.Extensions.Logging;
 using System.Threading;
 using System.Threading.Tasks;
 
 using Portal.Domain.Models;
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     /// <summary>
     /// Default dead-letter notification implementation. Currently logs a critical message with context.
@@ -33,3 +34,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

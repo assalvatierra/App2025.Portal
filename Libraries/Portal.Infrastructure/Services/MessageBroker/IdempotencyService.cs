@@ -1,8 +1,9 @@
+using Portal.Application.Services.MessageBroker;
 using Microsoft.EntityFrameworkCore;
 using Portal.Infrastructure.Data;
 using Portal.Domain.Models;
 
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     public class IdempotencyService : IIdempotencyService
     {
@@ -102,3 +103,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

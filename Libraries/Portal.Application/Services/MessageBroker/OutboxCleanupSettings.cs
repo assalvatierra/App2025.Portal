@@ -1,4 +1,4 @@
-namespace Portal.Services.MessageBroker
+namespace Portal.Application.Services.MessageBroker
 {
     public class OutboxCleanupSettings
     {
@@ -7,3 +7,4 @@ namespace Portal.Services.MessageBroker
         public int RetentionDays { get; set; } = 30;
     }
 }
+

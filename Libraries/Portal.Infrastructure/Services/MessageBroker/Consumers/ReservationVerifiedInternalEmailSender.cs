@@ -1,21 +1,23 @@
-using Portal.Services.MessageBroker.Events;
+using Portal.Application.Services.MessageBroker;
+using Portal.Application.Services.MessageBroker.Events;
 using Portal.Domain.Models;
 
-namespace Portal.Services.MessageBroker.Consumers
+namespace Portal.Infrastructure.Services.MessageBroker.Consumers
 {
     /// <summary>
     /// Handles <see cref="ReservationVerified"/> events delivered through the outbox and MassTransit.
+    /// Sends internal email notification to configured internal recipients.
     /// </summary>
-    public class ReservationVerifiedConsumerEmailSender : MessageConsumerBase<ReservationVerified>
+    public class ReservationVerifiedInternalEmailSender : MessageConsumerBase<ReservationVerified>
     {
-        private readonly ILogger<ReservationVerifiedConsumerEmailSender> _logger;
+        private readonly ILogger<ReservationVerifiedInternalEmailSender> _logger;
         private readonly IReservationService _reservationService;
 
-        public ReservationVerifiedConsumerEmailSender(
-            ILogger<ReservationVerifiedConsumerEmailSender> logger,
+        public ReservationVerifiedInternalEmailSender(
+            ILogger<ReservationVerifiedInternalEmailSender> logger,
             IReservationService reservationService,
             IConfiguration configuration)
-            : base(ParseAssignedKeys(configuration, nameof(ReservationVerifiedConsumerEmailSender)))
+            : base(ParseAssignedKeys(configuration, nameof(ReservationVerifiedInternalEmailSender)))
         {
             _logger = logger;
             _reservationService = reservationService;
@@ -56,11 +58,14 @@ namespace Portal.Services.MessageBroker.Consumers
                 Status = payload.Status ?? string.Empty
             };
 
-            await this._reservationService.SendCustomerNotification(reservation);
+            // Send internal notification with single reservation wrapped in a list
+            var reservations = new List<PortalReservation> { reservation };
+            await this._reservationService.SendInternalReservationNotification(reservations);
 
             _logger.LogInformation(
-                "Reservation {ReservationId} verified ({TransactionType}) for {CustomerName}. MessageId {MessageId}, CorrelationId {CorrelationId}",
+                "Internal email notification sent for Reservation {ReservationId} ({TransactionType}) for {CustomerName}. MessageId {MessageId}, CorrelationId {CorrelationId}",
                 payload.ReservationId, payload.TransactionType, payload.CustomerName, message.Id, message.CorrelationId);
         }
     }
 }
+

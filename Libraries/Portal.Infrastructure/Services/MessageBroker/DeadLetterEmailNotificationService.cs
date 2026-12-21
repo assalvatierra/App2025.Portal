@@ -1,10 +1,12 @@
+using Portal.Application.Services.MessageBroker;
+using Portal.Services;
 using Microsoft.Extensions.Logging;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
 using Portal.Domain.Models;
-namespace Portal.Services.MessageBroker
+namespace Portal.Infrastructure.Services.MessageBroker
 {
     /// <summary>
     /// Dead-letter notification service that sends email alerts to configured recipients
@@ -170,3 +172,4 @@ namespace Portal.Services.MessageBroker
         }
     }
 }
+

@@ -1,4 +1,4 @@
-namespace Portal.Services.MessageBroker
+namespace Portal.Application.Services.MessageBroker
 {
     public interface IOutboxPublisher
     {
@@ -12,3 +12,4 @@ namespace Portal.Services.MessageBroker
             bool saveChanges = false, CancellationToken cancellationToken = default) where T : class;
     }
 }
+
