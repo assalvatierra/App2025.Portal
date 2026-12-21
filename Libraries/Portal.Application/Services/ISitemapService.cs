@@ -1,4 +1,4 @@
-﻿namespace Portal.Services
+namespace Portal.Services
 {
     public interface ISitemapService
     {

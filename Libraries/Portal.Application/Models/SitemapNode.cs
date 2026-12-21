@@ -1,5 +1,3 @@
-﻿using static Portal.Controllers.SiteMapController;
-
 namespace Portal.Models
 {
     public enum SitemapFrequency

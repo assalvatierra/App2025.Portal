@@ -1,4 +1,5 @@
-﻿using System.Net;
+using Microsoft.Extensions.Configuration;
+using System.Net;
 using System.Net.Mail;
 
 namespace Portal.Services
@@ -11,7 +12,7 @@ namespace Portal.Services
         {
             _configuration = configuration;
         }
-        
+
         public async Task SendEmailAsync(string[] to, string[] cc, string[] bcc, string subject, string body)
         {
             // email settings
