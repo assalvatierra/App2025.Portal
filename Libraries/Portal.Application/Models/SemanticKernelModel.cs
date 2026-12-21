@@ -1,4 +1,4 @@
-﻿namespace Portal.SemanticKernelModel
+namespace Portal.SemanticKernelModel
 {
     public class ChatRequest
     {

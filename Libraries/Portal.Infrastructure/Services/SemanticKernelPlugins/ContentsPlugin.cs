@@ -1,4 +1,4 @@
-﻿using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel;
 using Newtonsoft.Json.Linq;
 using Portal.DBServices;
 using System.ComponentModel;

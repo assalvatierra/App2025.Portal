@@ -1,4 +1,4 @@
-﻿using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel;
 using Portal.DBServices;
 using System.ComponentModel;
 using System.Text.Json;
@@ -24,7 +24,8 @@ namespace Portal.Services.SemanticKernelPlugins
         }
 
         [KernelFunction("get_product_categories")]
-        [Description("Gets a list of available Product categories")]
+        [Description("Gets a list of available Product categories."+
+            "Use CategoryName in this list for parameter of get_products function.")]
         public async Task<string> GetProductCategories()
         {
             // Get CategoryType from configuration
@@ -54,9 +55,11 @@ namespace Portal.Services.SemanticKernelPlugins
         [KernelFunction("get_products")]
         [Description(
             "Gets a list of available products along with prices and passenger and cargo/luggage capacities." +
-            "Use optional parameter (CategoryName) to filter the results, by Category or Type, if needed."
+            "Use optional parameter (CategoryName) to filter the results, by Category or Type, if needed." 
             )]
-        public async Task<string> GetProducts(string? CategoryName)
+        public async Task<string> GetProducts(
+            [Description("Use CategoryName from get_product_categories function")]
+            string? CategoryName)
         {
             string sCat = CategoryName ?? "";
             try

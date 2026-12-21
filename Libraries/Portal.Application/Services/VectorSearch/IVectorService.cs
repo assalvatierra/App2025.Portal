@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Portal.Controllers;
+using Microsoft.AspNetCore.Mvc;
 using Portal.Models;
 using Portal.Services.VectorSearch.Models;
 

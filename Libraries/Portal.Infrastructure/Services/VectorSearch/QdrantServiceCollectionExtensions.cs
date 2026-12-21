@@ -1,11 +1,8 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Portal.Services.VectorSearch.Models;
-//using Microsoft.Extensions.Configuration;
-//using Microsoft.Extensions.DependencyInjection;
-//using Microsoft.Extensions.Options;
 using Qdrant.Client;
-
-
 
 namespace Portal.Services.VectorSearch
 {
@@ -32,7 +29,3 @@ namespace Portal.Services.VectorSearch
         }
     }
 }
-
-
-
-

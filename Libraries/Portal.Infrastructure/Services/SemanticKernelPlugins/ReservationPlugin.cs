@@ -91,9 +91,9 @@ namespace Portal.Services.SemanticKernelPlugins
             [Description("Customer full name")] string customerName,
             [Description("Customer email where OTP will be sent")] string contactEmail,
             [Description("Optional customer contact number")] string? contactNo = null,
-            [Description("Required portal item id. "+
-            "MUST call get_available_items_by_category first to discover products. "+
-            "DO NOT proceed with create_reservation if this is null. "+
+            [Description("Required portal item id. " +
+            "MUST call get_available_items_by_category first to discover products. " +
+            "DO NOT proceed with create_reservation if this is null. " +
             "Do not assume a value. User should choose the item. Guide user to select the appropriate item.")] int? portalItemId = null,
             [Description("Reservation transaction type. Examples: CarRental, CampingBooking, HotelReservation, TourBooking, BoatRental, etc.")] string transactionType = "Reservation",
             [Description("Flexible JSON data for reservation details. Schema varies by transactionType. " +

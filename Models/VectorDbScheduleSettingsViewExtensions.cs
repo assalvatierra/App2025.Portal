@@ -1,12 +1,12 @@
-using Portal.Controllers;
 using Portal.Models;
+using Portal.Services.VectorSearch.Models;
 
-namespace Portal.Services.VectorSearch.Models
+namespace Portal.Models
 {
     /// <summary>
-    /// Extension methods for VectorDbScheduleSettings.
+    /// Web-layer extension methods for VectorDbScheduleSettings view mapping.
     /// </summary>
-    public static class VectorDbScheduleSettingsExtensions
+    public static class VectorDbScheduleSettingsViewExtensions
     {
         /// <summary>
         /// Maps VectorDbScheduleSettings to VectorDbScheduleViewDto for display in views.
@@ -37,21 +37,6 @@ namespace Portal.Services.VectorSearch.Models
             }
 
             return viewDto;
-        }
-
-        /// <summary>
-        /// Maps VectorDbScheduleSettings to VectorDbScheduleDto for API requests.
-        /// </summary>
-        /// <param name="settings">The VectorDbScheduleSettings to map</param>
-        /// <returns>A VectorDbScheduleDto for API requests</returns>
-        public static VectorDbScheduleDto MapToDto(this VectorDbScheduleSettings? settings)
-        {
-            return new VectorDbScheduleDto
-            {
-                NextSchedule = settings?.NextSchedule,
-                IntervalValue = settings?.IntervalValue ?? 0,
-                IntervalUnit = settings?.IntervalUnit
-            };
         }
     }
 }

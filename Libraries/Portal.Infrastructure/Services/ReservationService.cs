@@ -1,10 +1,11 @@
-﻿using Portal.Domain.Models;
+using Portal.Domain.Models;
 using Microsoft.IdentityModel.Tokens;
 using Portal.DBServices;
 using Portal.Models;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 
 namespace Portal.Services
 {

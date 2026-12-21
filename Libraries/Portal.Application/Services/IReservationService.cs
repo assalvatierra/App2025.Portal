@@ -1,4 +1,4 @@
-﻿using Portal.Domain.Models;
+using Portal.Domain.Models;
 namespace Portal.Services
 {
     public interface IReservationService

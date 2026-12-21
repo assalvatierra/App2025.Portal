@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Portal.Services.VectorSearch.Models;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
@@ -5,7 +7,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Portal.DBServices;
 using Portal.Models;
-
 namespace Portal.Services.VectorSearch
 {
     /// <summary>

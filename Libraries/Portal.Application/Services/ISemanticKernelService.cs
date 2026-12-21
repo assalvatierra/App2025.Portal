@@ -1,4 +1,4 @@
-﻿using Portal.SemanticKernelModel;
+using Portal.SemanticKernelModel;
 
 namespace Portal.Services
 {

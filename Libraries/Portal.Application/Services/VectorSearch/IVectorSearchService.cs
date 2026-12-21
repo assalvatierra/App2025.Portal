@@ -1,5 +1,5 @@
-using Portal.Services.VectorSearch.Models;
 using Portal.Models;
+using Portal.Services.VectorSearch.Models;
 
 namespace Portal.Services.VectorSearch
 {

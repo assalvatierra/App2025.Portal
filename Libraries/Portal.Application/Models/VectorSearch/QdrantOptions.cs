@@ -1,4 +1,4 @@
-﻿namespace Portal.Services.VectorSearch.Models
+namespace Portal.Services.VectorSearch.Models
 {
     public class QdrantOptions
     {

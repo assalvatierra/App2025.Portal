@@ -1,0 +1,118 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>aspnet-Portal-bcd7a5eb-5fa5-4803-8b51-d445a67bedeb</UserSecretsId>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Libraries\**" />
+    <Compile Remove="Portal\**" />
+    <Compile Remove="Tests\**" />
+    <Content Remove="Libraries\**" />
+    <Content Remove="Portal\**" />
+    <Content Remove="Tests\**" />
+    <EmbeddedResource Remove="Libraries\**" />
+    <EmbeddedResource Remove="Portal\**" />
+    <EmbeddedResource Remove="Tests\**" />
+    <None Remove="Libraries\**" />
+    <None Remove="Portal\**" />
+    <None Remove="Tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.17.0" />
+    <PackageReference Include="MassTransit" Version="8.5.11" />
+    <PackageReference Include="MassTransit.Azure.ServiceBus.Core" Version="8.5.0" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.9" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.9" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.9" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.0-rc.3.26522.148" />
+    <PackageReference Include="Qdrant.Client" Version="1.19.0" />
+    <PackageReference Include="StackExchange.Redis" Version="3.3.1" />
+    <PackageReference Include="Serilog" Version="4.4.0" />
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.1" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+    <PackageReference Include="Serilog.Sinks.Seq" Version="7.0.0" />
+    <PackageReference Include="OpenTelemetry" Version="1.14.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.Console" Version="1.14.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.14.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.14.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.20.0-beta.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.14.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.14.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Process" Version="1.20.1-rc.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.14.0-beta.1" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.14.0" />
+    <PackageReference Include="Testcontainers" Version="4.16.0" />
+    <PackageReference Include="Testcontainers.Qdrant" Version="4.16.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="Libraries\Portal.Application\Portal.Application.csproj" />
+    <ProjectReference Include="Libraries\Portal.Domain\Portal.Domain.csproj" />
+    <ProjectReference Include="Libraries\Portal.Infrastructure\Portal.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Instructions\Docker\" />
+    <Folder Include="Models\Domain\" />
+    <Folder Include="Services\VectorSearch\" />
+    <Folder Include="ViewModels\" />
+    <Folder Include="wwwroot\images\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJ-Car-Rental-Davao-Group-Tavel-cost-effective-group.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJ-Davao-Car-Rental-Fortuner-Davao-freedom-to-explore.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJ-Davao-Car-Rental-Kapatagan-freedom-to-explore.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJ-Davao-Car-Rental-Van-freedom-to-explore.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJDavao-Car-Rental-Digos-Kaptagan-Day-Tour.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJDavao-Car-Rental-Featured-Davao-City-Tour.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJDavao-Car-Rental-Featured-Davao-Countryside-Tour-.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJDavao-Car-Rental-Featured-Marilog-Buda-Tour.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJDavao-Car-Rental-Featured-Mati-Davao-Oriental.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJDavao-Car-Rental-Featured-Samal-Inland-Tour.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJDavao-Car-Rental-Featured-Surigao-del-Sur-Tour.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJDavao-Car-Rental-Top-5-reasons-to-avail-Tour-in-davao-banner.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Bangkerohan-Fruit-Store-navigate-davao.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Davao-Crocodile-Park-must-see-destinations-2.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Davao-Crocodile-Park-must-see-destinations.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Davao-Package-Buda-Tour-access-to-gems.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Davao-Package-Buda-Tour-Bemwa-access-to-gems.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Davao-Package-Buda-Tour-Sonnenberg-access-to-gems.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Davao-Package-Davao-Hagimit-Falls-access-to-gems.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Davao-Package-Surigao-Tour-Enchanted-River-access-to-gems.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Durian-Fruit-enjoy-local-fruits.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Durian-Store-davao-enjoy-local-flavors.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Jonathan-Tejada-Calma-travel-companion.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Malagos-Group-Tour-travel-companion.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Mati-Package-Mati-Tour-Dahican-Beach-access-to-gems.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Mati-Package-Mati-Tour-Dinosaur-Island-access-to-gems.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Mount-Apo-3-must-see-destinations.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Pasalubong-center-navigate-like-a-local.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Phil-Eagle-3-must-see-destinations.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Philippine-eagle-must-see-destinations.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Pobacion-Market-Davao-navigate-davao.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Roxas-Foods-enjoy-local-flavors.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Roxas-Night-Market-enjoy-local-flavors-2.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Roxas-Night-Market-enjoy-local-flavors.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Samal-Island-Hopping-Guests-travel-companion.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Surigao-Package-Surigao-Tour-Tinuy-an-falls-access-to-gems.webp" />
+    <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\Van-cost-effective-group.webp" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
-using Portal.Controllers;
+using Microsoft.Extensions.Logging;
 using Portal.DBServices;
 using Portal.Models;
 using Portal.Services.VectorSearch.Models;
