@@ -14,12 +14,16 @@
 
   <ItemGroup>
     <Compile Remove="Libraries\**" />
+    <Compile Remove="Portal\**" />
     <Compile Remove="Tests\**" />
     <Content Remove="Libraries\**" />
+    <Content Remove="Portal\**" />
     <Content Remove="Tests\**" />
     <EmbeddedResource Remove="Libraries\**" />
+    <EmbeddedResource Remove="Portal\**" />
     <EmbeddedResource Remove="Tests\**" />
     <None Remove="Libraries\**" />
+    <None Remove="Portal\**" />
     <None Remove="Tests\**" />
   </ItemGroup>
 
@@ -61,6 +65,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="Libraries\Portal.Application\Portal.Application.csproj" />
     <ProjectReference Include="Libraries\Portal.Domain\Portal.Domain.csproj" />
     <ProjectReference Include="Libraries\Portal.Infrastructure\Portal.Infrastructure.csproj" />
   </ItemGroup>
@@ -73,7 +78,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Portal\Portal.csproj" />
     <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJ-Car-Rental-Davao-Group-Tavel-cost-effective-group.webp" />
     <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJ-Davao-Car-Rental-Fortuner-Davao-freedom-to-explore.webp" />
     <None Include="wwwroot\Pages\Articles\Rent-A-Car-For-Tour-Davao\images\AJ-Davao-Car-Rental-Kapatagan-freedom-to-explore.webp" />

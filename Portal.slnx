@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Libraries/">
+    <Project Path="Libraries/Portal.Application/Portal.Application.csproj" Id="7ac8a782-58da-404d-b775-632e4a434e99" />
     <Project Path="Libraries/Portal.Domain/Portal.Domain.csproj" Id="f8b8d6c0-e470-43ba-b546-68ea4cdb280b" />
     <Project Path="Libraries/Portal.Infrastructure/Portal.Infrastructure.csproj" Id="7bb9a92e-f90a-4853-81af-b399f5db7f08" />
   </Folder>

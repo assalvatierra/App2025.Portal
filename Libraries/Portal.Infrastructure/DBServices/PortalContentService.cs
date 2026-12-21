@@ -1,5 +1,6 @@
 ﻿using Portal.Domain.Models;
 using Portal.Domain.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Portal.Models;
 using Portal.Services.Caching;
 using System.Text.Json;
