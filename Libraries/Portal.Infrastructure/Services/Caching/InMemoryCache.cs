@@ -1,15 +1,7 @@
 ﻿using Microsoft.Extensions.Caching.Memory;
-using Portal.Services.Caching;
-
-//using Portal.Services;
 using System.Collections.Concurrent;
-//using System.Threading;
-//using System;
-//using System.Collections.Generic;
-//using System.Linq;
-//using System.Threading.Tasks;
 
-namespace Portal.Services
+namespace Portal.Services.Caching
 {
 
     public class InMemoryCache : ICache
