@@ -6,6 +6,7 @@ using Portal.Controllers.Attributes;
 using Portal.DBServices;
 using Portal.Helpers;
 using Portal.Models;
+using Portal.Services;
 using Portal.Services.VectorSearch;
 using Portal.Services.VectorSearch.Models;
 using System.Diagnostics;

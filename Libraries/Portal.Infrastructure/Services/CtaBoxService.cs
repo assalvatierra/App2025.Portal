@@ -1,15 +1,12 @@
 using App2025.Portal.Models;
-using Portal.Domain.Models;
 using Portal.Domain.Interfaces;
+using Portal.Services;
 
-namespace Portal.DBServices
+namespace Portal.Infrastructure.Services
 {
     public class CtaBoxService : ICtaBoxService
     {
-        // Portal system code (field:SysCode)
         private const string PORTAL_CODE = "PORTAL";
-
-        // Configuration name for CTA Box settings
         private const string CTA_BOX_CONFIG_NAME = "CtaBox";
 
         private readonly IPortalConfigurationDbLayer _portalConfigurationDbLayer;
@@ -28,32 +25,26 @@ namespace Portal.DBServices
         {
             try
             {
-                // Retrieve portal configuration by name and system code
                 var configs = await _portalConfigurationDbLayer.GetPortalConfigurationByNameAndCodeAsync(
                     CTA_BOX_CONFIG_NAME,
-                    PORTAL_CODE
-                );
+                    PORTAL_CODE);
 
                 if (configs == null || configs.Count == 0)
                 {
                     return new CtaBoxViewModel();
                 }
 
-                // Get the first configuration with matching name
                 var config = configs.FirstOrDefault();
                 if (config == null || string.IsNullOrEmpty(config.Settings))
                 {
                     return new CtaBoxViewModel();
                 }
 
-                // Deserialize JSON string to CtaBoxViewModel
-                var ctaBoxModel = CtaBoxJsonHelper.FromJson(config.Settings);
-                return ctaBoxModel;
+                return CtaBoxJsonHelper.FromJson(config.Settings);
             }
             catch (Exception ex)
             {
-                // Log exception if needed
-                _logger.LogError($"Error retrieving CTA Box configuration: {ex.Message}");
+                _logger.LogError("Error retrieving CTA Box configuration: {Message}", ex.Message);
                 return new CtaBoxViewModel();
             }
         }

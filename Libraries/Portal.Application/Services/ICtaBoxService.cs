@@ -1,6 +1,6 @@
 using App2025.Portal.Models;
 
-namespace Portal.DBServices
+namespace Portal.Services
 {
     public interface ICtaBoxService
     {

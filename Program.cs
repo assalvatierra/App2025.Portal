@@ -5,6 +5,7 @@ using Portal.Infrastructure.Data;
 using Portal.Domain.Models;
 using Portal.Domain.Interfaces;
 using Portal.Infrastructure.Repositories;
+using Portal.Infrastructure.Services;
 using Portal.DBServices;
 using MassTransit;
 using Portal.Services;

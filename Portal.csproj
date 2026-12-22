@@ -13,15 +13,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Instructions\Docker\**" />
     <Compile Remove="Libraries\**" />
     <Compile Remove="Portal\**" />
     <Compile Remove="Tests\**" />
+    <Content Remove="Instructions\Docker\**" />
     <Content Remove="Libraries\**" />
     <Content Remove="Portal\**" />
     <Content Remove="Tests\**" />
+    <EmbeddedResource Remove="Instructions\Docker\**" />
     <EmbeddedResource Remove="Libraries\**" />
     <EmbeddedResource Remove="Portal\**" />
     <EmbeddedResource Remove="Tests\**" />
+    <None Remove="Instructions\Docker\**" />
     <None Remove="Libraries\**" />
     <None Remove="Portal\**" />
     <None Remove="Tests\**" />
@@ -67,9 +71,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Instructions\Docker\" />
-    <Folder Include="Models\Domain\" />
-    <Folder Include="ViewModels\" />
     <Folder Include="wwwroot\images\" />
   </ItemGroup>
 
