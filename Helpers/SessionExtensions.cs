@@ -16,7 +16,6 @@ namespace Portal.Helpers
         /// <summary>
         /// Get an object from session by deserializing it from JSON
         /// </summary>
-        /// 
         public static T? GetObject<T>(this ISession session, string key)
         {
             var jsonValue = session.GetString(key);
